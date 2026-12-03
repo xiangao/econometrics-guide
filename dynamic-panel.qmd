@@ -205,9 +205,19 @@ $z^2 - \gamma_1 z - \gamma_2 = 0$ have modulus below one, and `max_root` reports
 larger modulus.  A first-lag coefficient of 1.1 with a second-lag coefficient of
 $-0.3$, for example, gives roots 0.6 and 0.5, which is stable.  For system GMM the
 coefficients are 1.114 and $-0.099$ and the larger root is 1.017, so the point
-estimate implies an explosive employment process.  The tight interval around it
-comes from 55 moment conditions on 140 firms.  Every diagnostic in the
-table passes.  The estimate is still not credible.
+estimate implies an explosive employment process.  Using the robust covariance of both lag coefficients, the delta-method standard error for the larger root is 0.024. Its approximate 95% interval, $[0.970,1.064]$, includes stable processes. The 0.051 reported in the table is the standard error of the first lag coefficient.
+
+We can reproduce the interval from the fitted system GMM model.
+
+```{r}
+lags <- unname(coef(sys)[1:2])
+lag_cov <- vcovHC(sys)[1:2, 1:2]
+root <- (lags[1] + sqrt(lags[1]^2 + 4 * lags[2])) / 2
+gradient <- c(root, 1) / (2 * root - lags[1])
+root_se <- sqrt(drop(crossprod(gradient, lag_cov %*% gradient)))
+round(c(root = root, se = root_se, lower = root - 1.96 * root_se,
+        upper = root + 1.96 * root_se), 3)
+```
 
 So what to report: the AR(2) test, the Sargan or Hansen statistic with its degrees
 of freedom, the instrument count next to the number of groups, and the estimate
@@ -219,4 +229,4 @@ make look good.
 
 A lagged dependent variable is correlated with the unit effect, so pooled OLS and random effects are inconsistent. Fixed effects is inconsistent too when $T$ is small, because the demeaned lag is correlated with the demeaned error. This is the Nickell bias, roughly $-(1+\gamma)/(T-1)$. Anderson-Hsiao first-differences the model and instruments the lagged difference with earlier levels. Arellano-Bond difference GMM uses all available lags as instruments. Blundell-Bond system GMM adds moments in levels, which helps when the series is persistent but needs an initial-condition restriction.
 
-On Arellano and Bond's UK firm data, every diagnostic passes for all three instrument sets. Capping the instruments at three lags moves the employment coefficient from about 0.65 to 0.44 and nearly doubles its standard error. System GMM returns a first-lag coefficient above 1 with a small standard error. With both lags, the larger root of the lag polynomial is 1.017, so the point estimate implies an explosive process, which is not credible. Report the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, and the instrument count against the number of groups. Also report the estimate under a narrower instrument set.
+On Arellano and Bond's UK firm data, every diagnostic passes for all three instrument sets. Capping the instruments at three lags moves the employment coefficient from about 0.65 to 0.44 and nearly doubles its standard error. System GMM returns a first-lag coefficient above 1 with a small standard error. With both lags, the larger root of the lag polynomial is 1.017, with an approximate 95% interval of $[0.970,1.064]$. The point estimate implies an explosive process, and the interval also admits stable dynamics. Report the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, and the instrument count against the number of groups. Also report the estimate under a narrower instrument set.

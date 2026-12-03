@@ -120,12 +120,13 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script><script>
+window.MathJax = { tex: { processEscapes: true } };
 try {
   if (window.localStorage) {
     window.localStorage.setItem("quarto-reader-mode", "false");
   }
 } catch (e) {}
-</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" type="text/javascript"></script><script type="text/javascript">
 const typesetMath = (el) => {
   if (window.MathJax) {
     // MathJax Typeset
@@ -417,12 +418,26 @@ chisq2 0.028 0.689</code></pre>
 </div>
 <p>Read the AR columns first, because they are the ones that can invalidate everything else. First-order serial correlation in the differenced residuals is expected: <span class="math inline">\(\Delta \epsilon_{i,t}\)</span> and <span class="math inline">\(\Delta \epsilon_{i,t-1}\)</span> both contain <span class="math inline">\(\epsilon_{i,t-1}\)</span>, so a small AR(1) <span class="math inline">\(p\)</span>-value is the normal state of affairs and says nothing against the specification. The AR(2) test is the informative one, and none of the three fits shows evidence that the instrumenting lag sits too close.</p>
 <p>The Sargan column passes in all three cases, which is exactly where the instrument-count warning earns its keep. The full difference-GMM fit imposes 40 moment conditions on 15 parameters across 140 firms; the system-GMM fit imposes 55. A Sargan or Hansen test with many moments and few groups has little power, so a comfortable <span class="math inline">\(p\)</span>-value is weak reassurance rather than strong evidence. The test is being asked to detect a violation using an instrument set flexible enough to fit almost anything.</p>
-<p>The coefficients show what that costs. Capping the instruments at three lags cuts the moment conditions from 40 to 30, moves the coefficient on lagged log employment from about <span class="math inline">\(0.65\)</span> to about <span class="math inline">\(0.44\)</span>, and nearly doubles its standard error. That is the honest trade: fewer, better-behaved instruments give less precision. System GMM goes the other way and returns a first-lag coefficient above <span class="math inline">\(1\)</span> with a standard error near <span class="math inline">\(0.05\)</span>, which should stop the reader rather than reassure them. With two lags, the first coefficient alone does not decide whether the process is stable. Write <span class="math inline">\(\gamma_1\)</span> and <span class="math inline">\(\gamma_2\)</span> for the coefficients on the first and second lags of log employment. The process is stable when both roots <span class="math inline">\(z\)</span> of <span class="math inline">\(z^2 - \gamma_1 z - \gamma_2 = 0\)</span> have modulus below one, and <code>max_root</code> reports the larger modulus. A first-lag coefficient of 1.1 with a second-lag coefficient of <span class="math inline">\(-0.3\)</span>, for example, gives roots 0.6 and 0.5, which is stable. For system GMM the coefficients are 1.114 and <span class="math inline">\(-0.099\)</span> and the larger root is 1.017, so the point estimate implies an explosive employment process. The tight interval around it comes from 55 moment conditions on 140 firms. Every diagnostic in the table passes. The estimate is still not credible.</p>
+<p>The coefficients show what that costs. Capping the instruments at three lags cuts the moment conditions from 40 to 30, moves the coefficient on lagged log employment from about <span class="math inline">\(0.65\)</span> to about <span class="math inline">\(0.44\)</span>, and nearly doubles its standard error. That is the honest trade: fewer, better-behaved instruments give less precision. System GMM goes the other way and returns a first-lag coefficient above <span class="math inline">\(1\)</span> with a standard error near <span class="math inline">\(0.05\)</span>, which should stop the reader rather than reassure them. With two lags, the first coefficient alone does not decide whether the process is stable. Write <span class="math inline">\(\gamma_1\)</span> and <span class="math inline">\(\gamma_2\)</span> for the coefficients on the first and second lags of log employment. The process is stable when both roots <span class="math inline">\(z\)</span> of <span class="math inline">\(z^2 - \gamma_1 z - \gamma_2 = 0\)</span> have modulus below one, and <code>max_root</code> reports the larger modulus. A first-lag coefficient of 1.1 with a second-lag coefficient of <span class="math inline">\(-0.3\)</span>, for example, gives roots 0.6 and 0.5, which is stable. For system GMM the coefficients are 1.114 and <span class="math inline">\(-0.099\)</span> and the larger root is 1.017, so the point estimate implies an explosive employment process. Using the robust covariance of both lag coefficients, the delta-method standard error for the larger root is 0.024. Its approximate 95% interval, <span class="math inline">\([0.970,1.064]\)</span>, includes stable processes. The 0.051 reported in the table is the standard error of the first lag coefficient.</p>
+<p>We can reproduce the interval from the fitted system GMM model.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">lags</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">sys</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">lag_cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html">vcovHC</a></span><span class="op">(</span><span class="va">sys</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">root</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">lags</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">lags</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">lags</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="va">gradient</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">root</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">root</span> <span class="op">-</span> <span class="va">lags</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">root_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="va">gradient</span>, <span class="va">lag_cov</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">gradient</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>root <span class="op">=</span> <span class="va">root</span>, se <span class="op">=</span> <span class="va">root_se</span>, lower <span class="op">=</span> <span class="va">root</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">root_se</span>,</span>
+<span>        upper <span class="op">=</span> <span class="va">root</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">root_se</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code> root    se lower upper 
+1.017 0.024 0.970 1.064 </code></pre>
+</div>
+</div>
 <p>So what to report: the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, the instrument count next to the number of groups, and the estimate under at least one narrower instrument set. The last of those does most of the work, because it is the one thing in the list that a flexible instrument set cannot make look good.</p>
 </section><section id="summary" class="level2" data-number="11.7"><h2 data-number="11.7" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">11.7</span> Summary</h2>
 <p>A lagged dependent variable is correlated with the unit effect, so pooled OLS and random effects are inconsistent. Fixed effects is inconsistent too when <span class="math inline">\(T\)</span> is small, because the demeaned lag is correlated with the demeaned error. This is the Nickell bias, roughly <span class="math inline">\(-(1+\gamma)/(T-1)\)</span>. Anderson-Hsiao first-differences the model and instruments the lagged difference with earlier levels. Arellano-Bond difference GMM uses all available lags as instruments. Blundell-Bond system GMM adds moments in levels, which helps when the series is persistent but needs an initial-condition restriction.</p>
-<p>On Arellano and Bond’s UK firm data, every diagnostic passes for all three instrument sets. Capping the instruments at three lags moves the employment coefficient from about 0.65 to 0.44 and nearly doubles its standard error. System GMM returns a first-lag coefficient above 1 with a small standard error. With both lags, the larger root of the lag polynomial is 1.017, so the point estimate implies an explosive process, which is not credible. Report the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, and the instrument count against the number of groups. Also report the estimate under a narrower instrument set.</p>
+<p>On Arellano and Bond’s UK firm data, every diagnostic passes for all three instrument sets. Capping the instruments at three lags moves the employment coefficient from about 0.65 to 0.44 and nearly doubles its standard error. System GMM returns a first-lag coefficient above 1 with a small standard error. With both lags, the larger root of the lag polynomial is 1.017, with an approximate 95% interval of <span class="math inline">\([0.970,1.064]\)</span>. The point estimate implies an explosive process, and the interval also admits stable dynamics. Report the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, and the instrument count against the number of groups. Also report the estimate under a narrower instrument set.</p>
 
 
 <!-- -->
@@ -905,228 +920,238 @@ Nickell, Stephen. 1981. <span>“Biases in Dynamic Models with Fixed Effects.”
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Dynamic Panel Data</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## When Is It a Problem</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>Model setup:</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>$$y_{i,t} = \gamma y_{i, t-1} + X_{i,t}' \beta + C_i + \epsilon_{i,t}$$ {#eq-dynamic-panel-1}</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>Pooled regression is biased and inconsistent.  The problem is:</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>$$Cov( y_{i,t-1},  (C_i + \epsilon_{i,t})) \approx \frac{\sigma_c^2}{(1-\gamma)}$$ {#eq-dynamic-panel-2}</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>Random effects model is biased and inconsistent, for the same reason</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>that $y_{i,t-1}$ is necessarily correlated with $C_i$, which is part</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>of the composite error term in the random effect model.</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>Fixed effect model setup:</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>$$ y_{i,t} - \bar y_i = (X_{i,t} - \bar X_i)' \beta + \gamma (y_{i, t-1} - \overline{y_{i,-1}}) + (\epsilon_{i,t} - \bar \epsilon_i)$$ {#eq-dynamic-panel-3}</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>where $\overline{y_{i,-1}}$ is the unit mean of the *lagged* dependent</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>variable.  This is not exactly $\bar y_i$ (the mean of current $y_{i,t}$).  Over</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>the usable periods the two are $(y_{i2}+\cdots+y_{iT})/(T-1)$ and</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>$(y_{i1}+\cdots+y_{i,T-1})/(T-1)$, so their difference is exactly</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>$$\frac{y_{iT}-y_{i1}}{T-1},$$ {#eq-dynamic-panel-mean-gap}</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>the endpoints and nothing else.  Balance does not make that vanish -- only $T$</span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>growing does, under stability.  The distinction is asymptotically negligible and</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>finite-sample real.</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>@nickell-1981 shows that <span class="co">[</span><span class="ot">see also @anderson-hsiao-1981</span><span class="co">]</span></span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>$$Cov( (y_{i,t-1}- \overline{y_{i,-1}}),  (\epsilon_{i,t} - \bar \epsilon_i )) \approx -\frac{\sigma_\epsilon^2}{T (1-\gamma)^2} <span class="co">[</span><span class="ot">\frac{(T-1)-T \gamma + \gamma^T}{T}</span><span class="co">]</span>$$ {#eq-dynamic-panel-4}</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>which indicates that the demeaned lagged $y$</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>is correlated with the demeaned error term.  The correlation may be</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>large if $T$ is small, but when $T$ is big, then the correlation goes</span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>down to near zero.  When $T$ is big, we don't have a problem with</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>fixed effect model.</span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## How Big Is the Bias</span></span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>When $T$ is small, which is typically the case in many microeconomic settings, then we say the fixed effect model with a lagged dependent variable is inconsistent.  But how bad is it?</span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>The limit of $\hat \gamma - \gamma$ is approximately $-\frac{(1+\gamma)}{T-1}$.  When $T=10$ and $\gamma=.5$, the bias is about $-0.167$ which is $1/3$ of the true value.</span>
-<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>But a simulation study <span class="co">[</span><span class="ot">@judson-owen-1999</span><span class="co">]</span> shows that  the bias can be as big as $20\%$  of the true coefficient even when $T=30$.</span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="fu">## Anderson and Hsiao estimator</span></span>
-<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>@anderson-hsiao-1981 suggested looking at the first difference estimator:</span>
-<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>$$ y_{i,t} - y_{i,t-1} = (X_{i,t} - X_{i,t-1})' \beta + \gamma (y_{i,t-1} - y_{i,t-2}) + (\epsilon_{i,t} - \epsilon_{i,t-1}) $$ {#eq-dynamic-panel-5}</span>
-<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>or</span>
-<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>$$ \Delta y_{i,t}= \Delta X_{i,t} \beta + \gamma \Delta y_{i,t-1} + \Delta \epsilon_{i,t} $$ {#eq-dynamic-panel-6}</span>
-<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>This does not solve the endogeneity problem, since $\Delta y_{i,t-1}$ is still correlated with the error term.  AH's idea is to instrument $\Delta y_{i,t-1}$ with the past level $y_{i,t-2}$, or past difference $y_{i,t-2}-y_{i,t-3}$.  This estimator is consistent, since neither of these instruments is correlated with $\Delta \epsilon_{i,t}$ -- provided the idiosyncratic error is serially uncorrelated.  That proviso carries the argument.  If $\epsilon_{i,t}$ follows a moving average of order $q$, the levels $y_{i,t-2-q}$ and older remain valid, so we can reach further back.  If instead $\epsilon_{i,t}$ is AR(1), $\epsilon_{i,t} = \rho \epsilon_{i,t-1} + \nu_{i,t}$ with $|\rho|&lt;1$, no finite lag works.  For a stationary series with $y_{i,t} = \gamma y_{i,t-1} + \epsilon_{i,t}$, writing $\sigma^2_\epsilon$ for the variance of $\epsilon_{i,t}$, the covariance between the level $s \geq 1$ periods back and the differenced error is</span>
-<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>\operatorname{Cov}(y_{i,t-s}, \Delta\epsilon_{i,t}) = \frac{(\rho-1)\rho^{s-1}\sigma^2_\epsilon}{1-\gamma\rho}.</span>
-<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>$$ {#eq-dynamic-panel-ar-cov}</span>
-<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>To derive it, write $y_{i,t-s} = \sum_{k \geq 0} \gamma^k \epsilon_{i,t-s-k}$ and use $\operatorname{Cov}(\epsilon_{i,t-j}, \epsilon_{i,t}) = \rho^j \sigma^2_\epsilon$.  The covariance shrinks with $s$ but is never zero.  Older lags are weaker violations, not valid instruments.  Under AR errors we need an explicit model of the error process, different moment restrictions, or external instruments.</span>
-<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>One implication of the assumption is testable, which is the point of the Arellano-Bond test for serial correlation in the differenced residuals.  First-order correlation is expected by construction, since $\Delta \epsilon_{i,t}$ and $\Delta \epsilon_{i,t-1}$ share $\epsilon_{i,t-1}$; it is the *second*-order test that carries information.  Rejecting AR(2) says $\epsilon_{i,t}$ is serially correlated, so $y_{i,t-2}$ is not a valid instrument.  If the correlation is a short moving average, deeper lags restore validity; if it is autoregressive, they do not.</span>
-<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>The other regressors need classifying too, because that is what decides how they are instrumented.  Strictly exogenous $X$ can serve as its own instrument.  Predetermined $X$ -- correlated with past shocks but not with current or future ones -- is instrumented by its own lags from $t-1$ backwards.  Endogenous $X$ is treated like the lagged dependent variable, with lags from $t-2$ backwards.  Misclassifying a regressor here is one of the commoner ways a difference-GMM specification goes quietly invalid.</span>
-<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Arellano-Bond estimator</span></span>
-<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>@arellano-bond-1991 expanded the idea by using additional lags of the dependent variable as instruments.  For example, both $y_{i,t-2}$ and $y_{i,t-3}$ can be used as instruments.  In fact, as $t$ increases, the number of instruments available also increases.  In period 3 only $y_{i,1}$ is available.  In period 4 $y_{i,1}$ and $y_{i,2}$ are available.  In period 5  $y_{i,1}$ and $y_{i,2}$ and  $y_{i,3}$ are available, and so on.  In other words, we'll have an instrument matrix with one row for each time period that we are instrumenting:</span>
-<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>$$Z_i =</span>
-<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>\begin{bmatrix}</span>
-<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>y_{i,1} &amp; \  0 &amp; \ 0 &amp; \ 0</span>
-<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>&amp; \  0 &amp; \ 0 &amp; \ \cdots &amp; \ 0 &amp; \  0 &amp; \ 0 <span class="sc">\\</span>  0 &amp; \  y_{i,1} &amp; \ y_{i,2} &amp;</span>
-<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>\ 0 &amp; \  0 &amp; \ 0 &amp; \ \cdots &amp; \ 0 &amp; \  0 &amp; \ 0 <span class="sc">\\</span>  0 &amp; \ 0 &amp; \  0 &amp; \</span>
-<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>y_{i,1} &amp; \ y_{i,2} &amp; \ y_{i,3}  &amp; \ \cdots &amp; \ 0 &amp; \  0 &amp; \ 0  <span class="sc">\\</span>   \vdots  &amp; \  \vdots &amp; \  \vdots &amp; \  \vdots &amp; \  \vdots &amp; \  \ddots  &amp; \ \cdots &amp; \ \vdots &amp; \  \vdots &amp; \ \vdots <span class="sc">\\</span> 0 &amp; \  0 &amp; \  0 &amp; \ 0 &amp; \ 0 &amp; \ \cdots  &amp; \ 0 &amp; \ y_{i,1} &amp; \  \cdots &amp; \ y_{i,T-2}</span>
-<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>\end{bmatrix}</span>
-<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>$$ {#eq-dynamic-panel-7}</span>
-<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>This is the so called difference GMM estimator.</span>
-<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## Blundell and Bond estimator</span></span>
-<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>AB model has a problem:  when the instruments are weak, the estimator is not good.  That will happen when $y$ follows random walk or near random walk.  In that case the past levels won't be a good predictor of the future changes.</span>
-<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>@blundell-bond-1998 add a second set of moment conditions in *levels*.  The basic idea</span>
-<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>is that lagged differences $\Delta y_{i,t-1}$ are uncorrelated with the</span>
-<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>composite error $C_i + \epsilon_{i,t}$ under an additional</span>
-<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>initial-condition/stationarity restriction, so they can instrument the</span>
-<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>level equation.</span>
-<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>This is implemented by so-called *system GMM*, which stacks two</span>
-<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>equations and estimates them jointly:</span>
-<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>the **differenced equation** ($\Delta y_{i,t}$), instrumented by</span>
-<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>  lagged *levels* $y_{i,t-2}, y_{i,t-3}, \dots$ (the Arellano--Bond</span>
-<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>  moments); and</span>
-<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>the **level equation** ($y_{i,t}$ in levels, keeping $C_i$),</span>
-<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>  instrumented by lagged *differences* $\Delta y_{i,t-1}$.</span>
-<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>The level-equation moments are valid only under the extra assumption</span>
-<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a>that the initial deviations from the long-run mean are uncorrelated</span>
-<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>with $C_i$ (mean stationarity of the process).  System GMM is more</span>
-<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a>efficient than difference GMM when $y$ is persistent (near a random</span>
-<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>walk), and the level equation lets time-invariant regressors enter, which</span>
-<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>differencing removes altogether.  That they appear is not the same as their</span>
-<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>coefficients being identified.  A time-invariant regressor has no within</span>
-<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>variation, so its own lagged differences cannot instrument it.  Identification</span>
-<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>comes from the level moments, and it requires the regressor to be uncorrelated</span>
-<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>with the unit effect $C_i$, or an external instrument for it.  For a</span>
-<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>time-invariant regressor correlated with $C_i$ and lacking such an instrument,</span>
-<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>system GMM reports a coefficient that is not identified.  A practical warning:</span>
-<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>the instrument count grows with $T^2$, so *instrument proliferation*</span>
-<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>can overfit the endogenous regressors and weaken the Hansen $J$ test;</span>
-<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>lags should be collapsed or capped in practice.</span>
-<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a><span class="fu">## Diagnostics in practice</span></span>
-<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>The warning about instrument proliferation is easy to state and easy to ignore.  It</span>
-<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>is worth seeing what it does to real estimates, and what the standard diagnostics</span>
-<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>look like when they are working.</span>
-<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>The data are Arellano and Bond's own: an unbalanced panel of 140 UK firms observed</span>
-<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>between 1976 and 1984, shipped with <span class="in">`plm`</span> as <span class="in">`EmplUK`</span>.  The specification is theirs</span>
-<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>too -- log employment on its own first two lags, current and lagged log wages, three</span>
-<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>lags of log capital, current and lagged log output, with firm and year effects</span>
-<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>removed and two-step weighting.  Only the instrument set changes across the three</span>
-<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>fits: every available lag of log employment from $t-2$ back, the same capped at</span>
-<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>three lags, and then the system-GMM version that adds the level-equation moments.</span>
-<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: dynpanel-diagnostics</span></span>
-<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
-<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plm)</span>
-<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"EmplUK"</span>, <span class="at">package =</span> <span class="st">"plm"</span>)</span>
-<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>dif_full <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(<span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(output), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">|</span></span>
-<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">99</span>),</span>
-<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> EmplUK, <span class="at">effect =</span> <span class="st">"twoways"</span>, <span class="at">model =</span> <span class="st">"twosteps"</span>)</span>
-<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a>dif_cap  <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(<span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(output), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">|</span></span>
-<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">4</span>),</span>
-<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> EmplUK, <span class="at">effect =</span> <span class="st">"twoways"</span>, <span class="at">model =</span> <span class="st">"twosteps"</span>)</span>
-<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a>sys      <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(<span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(output), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">|</span></span>
-<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">99</span>),</span>
-<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> EmplUK, <span class="at">effect =</span> <span class="st">"twoways"</span>, <span class="at">model =</span> <span class="st">"twosteps"</span>,</span>
-<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>                 <span class="at">transformation =</span> <span class="st">"ld"</span>)</span>
-<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a>diag_row <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, label) {</span>
-<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>  co <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit, <span class="at">robust =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>coefficients</span>
-<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a>  sg <span class="ot">&lt;-</span> <span class="fu">sargan</span>(fit)</span>
-<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">specification =</span> label,</span>
-<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a>             <span class="at">moments  =</span> <span class="fu">ncol</span>(fit<span class="sc">$</span>W[[<span class="dv">1</span>]]),</span>
-<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a>             <span class="at">lag1     =</span> <span class="fu">round</span>(co[<span class="dv">1</span>, <span class="dv">1</span>], <span class="dv">3</span>),</span>
-<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a>             <span class="at">se       =</span> <span class="fu">round</span>(co[<span class="dv">1</span>, <span class="dv">2</span>], <span class="dv">3</span>),</span>
-<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a>             <span class="at">lag2     =</span> <span class="fu">round</span>(co[<span class="dv">2</span>, <span class="dv">1</span>], <span class="dv">3</span>),</span>
-<span id="cb3-171"><a href="#cb3-171" aria-hidden="true" tabindex="-1"></a>             <span class="at">max_root =</span> <span class="fu">round</span>(<span class="fu">max</span>(<span class="fu">Mod</span>(<span class="fu">polyroot</span>(<span class="fu">c</span>(<span class="sc">-</span>co[<span class="dv">2</span>, <span class="dv">1</span>], <span class="sc">-</span>co[<span class="dv">1</span>, <span class="dv">1</span>], <span class="dv">1</span>)))), <span class="dv">3</span>),</span>
-<span id="cb3-172"><a href="#cb3-172" aria-hidden="true" tabindex="-1"></a>             <span class="at">sargan_p =</span> <span class="fu">round</span>(sg<span class="sc">$</span>p.value, <span class="dv">3</span>),</span>
-<span id="cb3-173"><a href="#cb3-173" aria-hidden="true" tabindex="-1"></a>             <span class="at">AR1_p    =</span> <span class="fu">round</span>(<span class="fu">mtest</span>(fit, <span class="at">order =</span> <span class="dv">1</span>)<span class="sc">$</span>p.value, <span class="dv">3</span>),</span>
-<span id="cb3-174"><a href="#cb3-174" aria-hidden="true" tabindex="-1"></a>             <span class="at">AR2_p    =</span> <span class="fu">round</span>(<span class="fu">mtest</span>(fit, <span class="at">order =</span> <span class="dv">2</span>)<span class="sc">$</span>p.value, <span class="dv">3</span>))</span>
-<span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="fu">diag_row</span>(dif_full, <span class="st">"difference GMM, lags 2+"</span>),</span>
-<span id="cb3-178"><a href="#cb3-178" aria-hidden="true" tabindex="-1"></a>      <span class="fu">diag_row</span>(dif_cap,  <span class="st">"difference GMM, lags 2-4"</span>),</span>
-<span id="cb3-179"><a href="#cb3-179" aria-hidden="true" tabindex="-1"></a>      <span class="fu">diag_row</span>(sys,      <span class="st">"system GMM"</span>))</span>
-<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a>Read the AR columns first, because they are the ones that can invalidate everything</span>
-<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a>else.  First-order serial correlation in the differenced residuals is expected:</span>
-<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a>$\Delta \epsilon_{i,t}$ and $\Delta \epsilon_{i,t-1}$ both contain</span>
-<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a>$\epsilon_{i,t-1}$, so a small AR(1) $p$-value is the normal state of affairs and</span>
-<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a>says nothing against the specification.  The AR(2) test is the informative one, and</span>
-<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>none of the three fits shows evidence that the instrumenting lag sits too close.</span>
-<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a>The Sargan column passes in all three cases, which is exactly where the</span>
-<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>instrument-count warning earns its keep.  The full difference-GMM fit imposes 40</span>
-<span id="cb3-191"><a href="#cb3-191" aria-hidden="true" tabindex="-1"></a>moment conditions on 15 parameters across 140 firms; the system-GMM fit imposes 55.</span>
-<span id="cb3-192"><a href="#cb3-192" aria-hidden="true" tabindex="-1"></a>A Sargan or Hansen test with many moments and few groups has little power, so a</span>
-<span id="cb3-193"><a href="#cb3-193" aria-hidden="true" tabindex="-1"></a>comfortable $p$-value is weak reassurance rather than strong evidence.  The test is</span>
-<span id="cb3-194"><a href="#cb3-194" aria-hidden="true" tabindex="-1"></a>being asked to detect a violation using an instrument set flexible enough to fit</span>
-<span id="cb3-195"><a href="#cb3-195" aria-hidden="true" tabindex="-1"></a>almost anything.</span>
-<span id="cb3-196"><a href="#cb3-196" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-197"><a href="#cb3-197" aria-hidden="true" tabindex="-1"></a>The coefficients show what that costs.  Capping the instruments at three lags cuts</span>
-<span id="cb3-198"><a href="#cb3-198" aria-hidden="true" tabindex="-1"></a>the moment conditions from 40 to 30, moves the coefficient on lagged log employment</span>
-<span id="cb3-199"><a href="#cb3-199" aria-hidden="true" tabindex="-1"></a>from about $0.65$ to about $0.44$, and nearly doubles its standard error.  That is</span>
-<span id="cb3-200"><a href="#cb3-200" aria-hidden="true" tabindex="-1"></a>the honest trade: fewer, better-behaved instruments give less precision.  System GMM</span>
-<span id="cb3-201"><a href="#cb3-201" aria-hidden="true" tabindex="-1"></a>goes the other way and returns a first-lag coefficient above $1$ with a standard</span>
-<span id="cb3-202"><a href="#cb3-202" aria-hidden="true" tabindex="-1"></a>error near $0.05$, which should stop the reader rather than reassure them.  With two</span>
-<span id="cb3-203"><a href="#cb3-203" aria-hidden="true" tabindex="-1"></a>lags, the first coefficient alone does not decide whether the process is stable.</span>
-<span id="cb3-204"><a href="#cb3-204" aria-hidden="true" tabindex="-1"></a>Write $\gamma_1$ and $\gamma_2$ for the coefficients on the first and second lags of</span>
-<span id="cb3-205"><a href="#cb3-205" aria-hidden="true" tabindex="-1"></a>log employment.  The process is stable when both roots $z$ of</span>
-<span id="cb3-206"><a href="#cb3-206" aria-hidden="true" tabindex="-1"></a>$z^2 - \gamma_1 z - \gamma_2 = 0$ have modulus below one, and <span class="in">`max_root`</span> reports the</span>
-<span id="cb3-207"><a href="#cb3-207" aria-hidden="true" tabindex="-1"></a>larger modulus.  A first-lag coefficient of 1.1 with a second-lag coefficient of</span>
-<span id="cb3-208"><a href="#cb3-208" aria-hidden="true" tabindex="-1"></a>$-0.3$, for example, gives roots 0.6 and 0.5, which is stable.  For system GMM the</span>
-<span id="cb3-209"><a href="#cb3-209" aria-hidden="true" tabindex="-1"></a>coefficients are 1.114 and $-0.099$ and the larger root is 1.017, so the point</span>
-<span id="cb3-210"><a href="#cb3-210" aria-hidden="true" tabindex="-1"></a>estimate implies an explosive employment process.  The tight interval around it</span>
-<span id="cb3-211"><a href="#cb3-211" aria-hidden="true" tabindex="-1"></a>comes from 55 moment conditions on 140 firms.  Every diagnostic in the</span>
-<span id="cb3-212"><a href="#cb3-212" aria-hidden="true" tabindex="-1"></a>table passes.  The estimate is still not credible.</span>
-<span id="cb3-213"><a href="#cb3-213" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-214"><a href="#cb3-214" aria-hidden="true" tabindex="-1"></a>So what to report: the AR(2) test, the Sargan or Hansen statistic with its degrees</span>
-<span id="cb3-215"><a href="#cb3-215" aria-hidden="true" tabindex="-1"></a>of freedom, the instrument count next to the number of groups, and the estimate</span>
-<span id="cb3-216"><a href="#cb3-216" aria-hidden="true" tabindex="-1"></a>under at least one narrower instrument set.  The last of those does most of the</span>
-<span id="cb3-217"><a href="#cb3-217" aria-hidden="true" tabindex="-1"></a>work, because it is the one thing in the list that a flexible instrument set cannot</span>
-<span id="cb3-218"><a href="#cb3-218" aria-hidden="true" tabindex="-1"></a>make look good.</span>
-<span id="cb3-219"><a href="#cb3-219" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-220"><a href="#cb3-220" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
-<span id="cb3-221"><a href="#cb3-221" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-222"><a href="#cb3-222" aria-hidden="true" tabindex="-1"></a>A lagged dependent variable is correlated with the unit effect, so pooled OLS and random effects are inconsistent. Fixed effects is inconsistent too when $T$ is small, because the demeaned lag is correlated with the demeaned error. This is the Nickell bias, roughly $-(1+\gamma)/(T-1)$. Anderson-Hsiao first-differences the model and instruments the lagged difference with earlier levels. Arellano-Bond difference GMM uses all available lags as instruments. Blundell-Bond system GMM adds moments in levels, which helps when the series is persistent but needs an initial-condition restriction.</span>
-<span id="cb3-223"><a href="#cb3-223" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-224"><a href="#cb3-224" aria-hidden="true" tabindex="-1"></a>On Arellano and Bond's UK firm data, every diagnostic passes for all three instrument sets. Capping the instruments at three lags moves the employment coefficient from about 0.65 to 0.44 and nearly doubles its standard error. System GMM returns a first-lag coefficient above 1 with a small standard error. With both lags, the larger root of the lag polynomial is 1.017, so the point estimate implies an explosive process, which is not credible. Report the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, and the instrument count against the number of groups. Also report the estimate under a narrower instrument set.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Dynamic Panel Data</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## When Is It a Problem</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>Model setup:</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>$$y_{i,t} = \gamma y_{i, t-1} + X_{i,t}' \beta + C_i + \epsilon_{i,t}$$ {#eq-dynamic-panel-1}</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>Pooled regression is biased and inconsistent.  The problem is:</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>$$Cov( y_{i,t-1},  (C_i + \epsilon_{i,t})) \approx \frac{\sigma_c^2}{(1-\gamma)}$$ {#eq-dynamic-panel-2}</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>Random effects model is biased and inconsistent, for the same reason</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>that $y_{i,t-1}$ is necessarily correlated with $C_i$, which is part</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>of the composite error term in the random effect model.</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>Fixed effect model setup:</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>$$ y_{i,t} - \bar y_i = (X_{i,t} - \bar X_i)' \beta + \gamma (y_{i, t-1} - \overline{y_{i,-1}}) + (\epsilon_{i,t} - \bar \epsilon_i)$$ {#eq-dynamic-panel-3}</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>where $\overline{y_{i,-1}}$ is the unit mean of the *lagged* dependent</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>variable.  This is not exactly $\bar y_i$ (the mean of current $y_{i,t}$).  Over</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>the usable periods the two are $(y_{i2}+\cdots+y_{iT})/(T-1)$ and</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>$(y_{i1}+\cdots+y_{i,T-1})/(T-1)$, so their difference is exactly</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>$$\frac{y_{iT}-y_{i1}}{T-1},$$ {#eq-dynamic-panel-mean-gap}</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>the endpoints and nothing else.  Balance does not make that vanish -- only $T$</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>growing does, under stability.  The distinction is asymptotically negligible and</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>finite-sample real.</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>@nickell-1981 shows that <span class="co">[</span><span class="ot">see also @anderson-hsiao-1981</span><span class="co">]</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>$$Cov( (y_{i,t-1}- \overline{y_{i,-1}}),  (\epsilon_{i,t} - \bar \epsilon_i )) \approx -\frac{\sigma_\epsilon^2}{T (1-\gamma)^2} <span class="co">[</span><span class="ot">\frac{(T-1)-T \gamma + \gamma^T}{T}</span><span class="co">]</span>$$ {#eq-dynamic-panel-4}</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>which indicates that the demeaned lagged $y$</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>is correlated with the demeaned error term.  The correlation may be</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>large if $T$ is small, but when $T$ is big, then the correlation goes</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>down to near zero.  When $T$ is big, we don't have a problem with</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>fixed effect model.</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## How Big Is the Bias</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>When $T$ is small, which is typically the case in many microeconomic settings, then we say the fixed effect model with a lagged dependent variable is inconsistent.  But how bad is it?</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>The limit of $\hat \gamma - \gamma$ is approximately $-\frac{(1+\gamma)}{T-1}$.  When $T=10$ and $\gamma=.5$, the bias is about $-0.167$ which is $1/3$ of the true value.</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>But a simulation study <span class="co">[</span><span class="ot">@judson-owen-1999</span><span class="co">]</span> shows that  the bias can be as big as $20\%$  of the true coefficient even when $T=30$.</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="fu">## Anderson and Hsiao estimator</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>@anderson-hsiao-1981 suggested looking at the first difference estimator:</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>$$ y_{i,t} - y_{i,t-1} = (X_{i,t} - X_{i,t-1})' \beta + \gamma (y_{i,t-1} - y_{i,t-2}) + (\epsilon_{i,t} - \epsilon_{i,t-1}) $$ {#eq-dynamic-panel-5}</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>or</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>$$ \Delta y_{i,t}= \Delta X_{i,t} \beta + \gamma \Delta y_{i,t-1} + \Delta \epsilon_{i,t} $$ {#eq-dynamic-panel-6}</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>This does not solve the endogeneity problem, since $\Delta y_{i,t-1}$ is still correlated with the error term.  AH's idea is to instrument $\Delta y_{i,t-1}$ with the past level $y_{i,t-2}$, or past difference $y_{i,t-2}-y_{i,t-3}$.  This estimator is consistent, since neither of these instruments is correlated with $\Delta \epsilon_{i,t}$ -- provided the idiosyncratic error is serially uncorrelated.  That proviso carries the argument.  If $\epsilon_{i,t}$ follows a moving average of order $q$, the levels $y_{i,t-2-q}$ and older remain valid, so we can reach further back.  If instead $\epsilon_{i,t}$ is AR(1), $\epsilon_{i,t} = \rho \epsilon_{i,t-1} + \nu_{i,t}$ with $|\rho|&lt;1$, no finite lag works.  For a stationary series with $y_{i,t} = \gamma y_{i,t-1} + \epsilon_{i,t}$, writing $\sigma^2_\epsilon$ for the variance of $\epsilon_{i,t}$, the covariance between the level $s \geq 1$ periods back and the differenced error is</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>\operatorname{Cov}(y_{i,t-s}, \Delta\epsilon_{i,t}) = \frac{(\rho-1)\rho^{s-1}\sigma^2_\epsilon}{1-\gamma\rho}.</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>$$ {#eq-dynamic-panel-ar-cov}</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>To derive it, write $y_{i,t-s} = \sum_{k \geq 0} \gamma^k \epsilon_{i,t-s-k}$ and use $\operatorname{Cov}(\epsilon_{i,t-j}, \epsilon_{i,t}) = \rho^j \sigma^2_\epsilon$.  The covariance shrinks with $s$ but is never zero.  Older lags are weaker violations, not valid instruments.  Under AR errors we need an explicit model of the error process, different moment restrictions, or external instruments.</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>One implication of the assumption is testable, which is the point of the Arellano-Bond test for serial correlation in the differenced residuals.  First-order correlation is expected by construction, since $\Delta \epsilon_{i,t}$ and $\Delta \epsilon_{i,t-1}$ share $\epsilon_{i,t-1}$; it is the *second*-order test that carries information.  Rejecting AR(2) says $\epsilon_{i,t}$ is serially correlated, so $y_{i,t-2}$ is not a valid instrument.  If the correlation is a short moving average, deeper lags restore validity; if it is autoregressive, they do not.</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>The other regressors need classifying too, because that is what decides how they are instrumented.  Strictly exogenous $X$ can serve as its own instrument.  Predetermined $X$ -- correlated with past shocks but not with current or future ones -- is instrumented by its own lags from $t-1$ backwards.  Endogenous $X$ is treated like the lagged dependent variable, with lags from $t-2$ backwards.  Misclassifying a regressor here is one of the commoner ways a difference-GMM specification goes quietly invalid.</span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Arellano-Bond estimator</span></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>@arellano-bond-1991 expanded the idea by using additional lags of the dependent variable as instruments.  For example, both $y_{i,t-2}$ and $y_{i,t-3}$ can be used as instruments.  In fact, as $t$ increases, the number of instruments available also increases.  In period 3 only $y_{i,1}$ is available.  In period 4 $y_{i,1}$ and $y_{i,2}$ are available.  In period 5  $y_{i,1}$ and $y_{i,2}$ and  $y_{i,3}$ are available, and so on.  In other words, we'll have an instrument matrix with one row for each time period that we are instrumenting:</span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>$$Z_i =</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>\begin{bmatrix}</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>y_{i,1} &amp; \  0 &amp; \ 0 &amp; \ 0</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>&amp; \  0 &amp; \ 0 &amp; \ \cdots &amp; \ 0 &amp; \  0 &amp; \ 0 <span class="sc">\\</span>  0 &amp; \  y_{i,1} &amp; \ y_{i,2} &amp;</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>\ 0 &amp; \  0 &amp; \ 0 &amp; \ \cdots &amp; \ 0 &amp; \  0 &amp; \ 0 <span class="sc">\\</span>  0 &amp; \ 0 &amp; \  0 &amp; \</span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>y_{i,1} &amp; \ y_{i,2} &amp; \ y_{i,3}  &amp; \ \cdots &amp; \ 0 &amp; \  0 &amp; \ 0  <span class="sc">\\</span>   \vdots  &amp; \  \vdots &amp; \  \vdots &amp; \  \vdots &amp; \  \vdots &amp; \  \ddots  &amp; \ \cdots &amp; \ \vdots &amp; \  \vdots &amp; \ \vdots <span class="sc">\\</span> 0 &amp; \  0 &amp; \  0 &amp; \ 0 &amp; \ 0 &amp; \ \cdots  &amp; \ 0 &amp; \ y_{i,1} &amp; \  \cdots &amp; \ y_{i,T-2}</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>\end{bmatrix}</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>$$ {#eq-dynamic-panel-7}</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>This is the so called difference GMM estimator.</span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## Blundell and Bond estimator</span></span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>AB model has a problem:  when the instruments are weak, the estimator is not good.  That will happen when $y$ follows random walk or near random walk.  In that case the past levels won't be a good predictor of the future changes.</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>@blundell-bond-1998 add a second set of moment conditions in *levels*.  The basic idea</span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>is that lagged differences $\Delta y_{i,t-1}$ are uncorrelated with the</span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>composite error $C_i + \epsilon_{i,t}$ under an additional</span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>initial-condition/stationarity restriction, so they can instrument the</span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>level equation.</span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>This is implemented by so-called *system GMM*, which stacks two</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>equations and estimates them jointly:</span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>the **differenced equation** ($\Delta y_{i,t}$), instrumented by</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>  lagged *levels* $y_{i,t-2}, y_{i,t-3}, \dots$ (the Arellano--Bond</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>  moments); and</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>the **level equation** ($y_{i,t}$ in levels, keeping $C_i$),</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>  instrumented by lagged *differences* $\Delta y_{i,t-1}$.</span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>The level-equation moments are valid only under the extra assumption</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>that the initial deviations from the long-run mean are uncorrelated</span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>with $C_i$ (mean stationarity of the process).  System GMM is more</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>efficient than difference GMM when $y$ is persistent (near a random</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>walk), and the level equation lets time-invariant regressors enter, which</span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>differencing removes altogether.  That they appear is not the same as their</span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>coefficients being identified.  A time-invariant regressor has no within</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>variation, so its own lagged differences cannot instrument it.  Identification</span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>comes from the level moments, and it requires the regressor to be uncorrelated</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>with the unit effect $C_i$, or an external instrument for it.  For a</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>time-invariant regressor correlated with $C_i$ and lacking such an instrument,</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>system GMM reports a coefficient that is not identified.  A practical warning:</span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>the instrument count grows with $T^2$, so *instrument proliferation*</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>can overfit the endogenous regressors and weaken the Hansen $J$ test;</span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>lags should be collapsed or capped in practice.</span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a><span class="fu">## Diagnostics in practice</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>The warning about instrument proliferation is easy to state and easy to ignore.  It</span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>is worth seeing what it does to real estimates, and what the standard diagnostics</span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>look like when they are working.</span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>The data are Arellano and Bond's own: an unbalanced panel of 140 UK firms observed</span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>between 1976 and 1984, shipped with <span class="in">`plm`</span> as <span class="in">`EmplUK`</span>.  The specification is theirs</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>too -- log employment on its own first two lags, current and lagged log wages, three</span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>lags of log capital, current and lagged log output, with firm and year effects</span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>removed and two-step weighting.  Only the instrument set changes across the three</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>fits: every available lag of log employment from $t-2$ back, the same capped at</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>three lags, and then the system-GMM version that adds the level-equation moments.</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: dynpanel-diagnostics</span></span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plm)</span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"EmplUK"</span>, <span class="at">package =</span> <span class="st">"plm"</span>)</span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>dif_full <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(<span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(output), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">|</span></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">99</span>),</span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> EmplUK, <span class="at">effect =</span> <span class="st">"twoways"</span>, <span class="at">model =</span> <span class="st">"twosteps"</span>)</span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a>dif_cap  <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(<span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(output), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">|</span></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">4</span>),</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> EmplUK, <span class="at">effect =</span> <span class="st">"twoways"</span>, <span class="at">model =</span> <span class="st">"twosteps"</span>)</span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a>sys      <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(<span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(output), <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) <span class="sc">|</span></span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">99</span>),</span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> EmplUK, <span class="at">effect =</span> <span class="st">"twoways"</span>, <span class="at">model =</span> <span class="st">"twosteps"</span>,</span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>                 <span class="at">transformation =</span> <span class="st">"ld"</span>)</span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a>diag_row <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, label) {</span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>  co <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit, <span class="at">robust =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>coefficients</span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a>  sg <span class="ot">&lt;-</span> <span class="fu">sargan</span>(fit)</span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">specification =</span> label,</span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a>             <span class="at">moments  =</span> <span class="fu">ncol</span>(fit<span class="sc">$</span>W[[<span class="dv">1</span>]]),</span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a>             <span class="at">lag1     =</span> <span class="fu">round</span>(co[<span class="dv">1</span>, <span class="dv">1</span>], <span class="dv">3</span>),</span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a>             <span class="at">se       =</span> <span class="fu">round</span>(co[<span class="dv">1</span>, <span class="dv">2</span>], <span class="dv">3</span>),</span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a>             <span class="at">lag2     =</span> <span class="fu">round</span>(co[<span class="dv">2</span>, <span class="dv">1</span>], <span class="dv">3</span>),</span>
+<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a>             <span class="at">max_root =</span> <span class="fu">round</span>(<span class="fu">max</span>(<span class="fu">Mod</span>(<span class="fu">polyroot</span>(<span class="fu">c</span>(<span class="sc">-</span>co[<span class="dv">2</span>, <span class="dv">1</span>], <span class="sc">-</span>co[<span class="dv">1</span>, <span class="dv">1</span>], <span class="dv">1</span>)))), <span class="dv">3</span>),</span>
+<span id="cb5-172"><a href="#cb5-172" aria-hidden="true" tabindex="-1"></a>             <span class="at">sargan_p =</span> <span class="fu">round</span>(sg<span class="sc">$</span>p.value, <span class="dv">3</span>),</span>
+<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a>             <span class="at">AR1_p    =</span> <span class="fu">round</span>(<span class="fu">mtest</span>(fit, <span class="at">order =</span> <span class="dv">1</span>)<span class="sc">$</span>p.value, <span class="dv">3</span>),</span>
+<span id="cb5-174"><a href="#cb5-174" aria-hidden="true" tabindex="-1"></a>             <span class="at">AR2_p    =</span> <span class="fu">round</span>(<span class="fu">mtest</span>(fit, <span class="at">order =</span> <span class="dv">2</span>)<span class="sc">$</span>p.value, <span class="dv">3</span>))</span>
+<span id="cb5-175"><a href="#cb5-175" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-176"><a href="#cb5-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-177"><a href="#cb5-177" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="fu">diag_row</span>(dif_full, <span class="st">"difference GMM, lags 2+"</span>),</span>
+<span id="cb5-178"><a href="#cb5-178" aria-hidden="true" tabindex="-1"></a>      <span class="fu">diag_row</span>(dif_cap,  <span class="st">"difference GMM, lags 2-4"</span>),</span>
+<span id="cb5-179"><a href="#cb5-179" aria-hidden="true" tabindex="-1"></a>      <span class="fu">diag_row</span>(sys,      <span class="st">"system GMM"</span>))</span>
+<span id="cb5-180"><a href="#cb5-180" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-181"><a href="#cb5-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-182"><a href="#cb5-182" aria-hidden="true" tabindex="-1"></a>Read the AR columns first, because they are the ones that can invalidate everything</span>
+<span id="cb5-183"><a href="#cb5-183" aria-hidden="true" tabindex="-1"></a>else.  First-order serial correlation in the differenced residuals is expected:</span>
+<span id="cb5-184"><a href="#cb5-184" aria-hidden="true" tabindex="-1"></a>$\Delta \epsilon_{i,t}$ and $\Delta \epsilon_{i,t-1}$ both contain</span>
+<span id="cb5-185"><a href="#cb5-185" aria-hidden="true" tabindex="-1"></a>$\epsilon_{i,t-1}$, so a small AR(1) $p$-value is the normal state of affairs and</span>
+<span id="cb5-186"><a href="#cb5-186" aria-hidden="true" tabindex="-1"></a>says nothing against the specification.  The AR(2) test is the informative one, and</span>
+<span id="cb5-187"><a href="#cb5-187" aria-hidden="true" tabindex="-1"></a>none of the three fits shows evidence that the instrumenting lag sits too close.</span>
+<span id="cb5-188"><a href="#cb5-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-189"><a href="#cb5-189" aria-hidden="true" tabindex="-1"></a>The Sargan column passes in all three cases, which is exactly where the</span>
+<span id="cb5-190"><a href="#cb5-190" aria-hidden="true" tabindex="-1"></a>instrument-count warning earns its keep.  The full difference-GMM fit imposes 40</span>
+<span id="cb5-191"><a href="#cb5-191" aria-hidden="true" tabindex="-1"></a>moment conditions on 15 parameters across 140 firms; the system-GMM fit imposes 55.</span>
+<span id="cb5-192"><a href="#cb5-192" aria-hidden="true" tabindex="-1"></a>A Sargan or Hansen test with many moments and few groups has little power, so a</span>
+<span id="cb5-193"><a href="#cb5-193" aria-hidden="true" tabindex="-1"></a>comfortable $p$-value is weak reassurance rather than strong evidence.  The test is</span>
+<span id="cb5-194"><a href="#cb5-194" aria-hidden="true" tabindex="-1"></a>being asked to detect a violation using an instrument set flexible enough to fit</span>
+<span id="cb5-195"><a href="#cb5-195" aria-hidden="true" tabindex="-1"></a>almost anything.</span>
+<span id="cb5-196"><a href="#cb5-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-197"><a href="#cb5-197" aria-hidden="true" tabindex="-1"></a>The coefficients show what that costs.  Capping the instruments at three lags cuts</span>
+<span id="cb5-198"><a href="#cb5-198" aria-hidden="true" tabindex="-1"></a>the moment conditions from 40 to 30, moves the coefficient on lagged log employment</span>
+<span id="cb5-199"><a href="#cb5-199" aria-hidden="true" tabindex="-1"></a>from about $0.65$ to about $0.44$, and nearly doubles its standard error.  That is</span>
+<span id="cb5-200"><a href="#cb5-200" aria-hidden="true" tabindex="-1"></a>the honest trade: fewer, better-behaved instruments give less precision.  System GMM</span>
+<span id="cb5-201"><a href="#cb5-201" aria-hidden="true" tabindex="-1"></a>goes the other way and returns a first-lag coefficient above $1$ with a standard</span>
+<span id="cb5-202"><a href="#cb5-202" aria-hidden="true" tabindex="-1"></a>error near $0.05$, which should stop the reader rather than reassure them.  With two</span>
+<span id="cb5-203"><a href="#cb5-203" aria-hidden="true" tabindex="-1"></a>lags, the first coefficient alone does not decide whether the process is stable.</span>
+<span id="cb5-204"><a href="#cb5-204" aria-hidden="true" tabindex="-1"></a>Write $\gamma_1$ and $\gamma_2$ for the coefficients on the first and second lags of</span>
+<span id="cb5-205"><a href="#cb5-205" aria-hidden="true" tabindex="-1"></a>log employment.  The process is stable when both roots $z$ of</span>
+<span id="cb5-206"><a href="#cb5-206" aria-hidden="true" tabindex="-1"></a>$z^2 - \gamma_1 z - \gamma_2 = 0$ have modulus below one, and <span class="in">`max_root`</span> reports the</span>
+<span id="cb5-207"><a href="#cb5-207" aria-hidden="true" tabindex="-1"></a>larger modulus.  A first-lag coefficient of 1.1 with a second-lag coefficient of</span>
+<span id="cb5-208"><a href="#cb5-208" aria-hidden="true" tabindex="-1"></a>$-0.3$, for example, gives roots 0.6 and 0.5, which is stable.  For system GMM the</span>
+<span id="cb5-209"><a href="#cb5-209" aria-hidden="true" tabindex="-1"></a>coefficients are 1.114 and $-0.099$ and the larger root is 1.017, so the point</span>
+<span id="cb5-210"><a href="#cb5-210" aria-hidden="true" tabindex="-1"></a>estimate implies an explosive employment process.  Using the robust covariance of both lag coefficients, the delta-method standard error for the larger root is 0.024. Its approximate 95% interval, $<span class="co">[</span><span class="ot">0.970,1.064</span><span class="co">]</span>$, includes stable processes. The 0.051 reported in the table is the standard error of the first lag coefficient.</span>
+<span id="cb5-211"><a href="#cb5-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-212"><a href="#cb5-212" aria-hidden="true" tabindex="-1"></a>We can reproduce the interval from the fitted system GMM model.</span>
+<span id="cb5-213"><a href="#cb5-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-216"><a href="#cb5-216" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-217"><a href="#cb5-217" aria-hidden="true" tabindex="-1"></a>lags <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(sys)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span>
+<span id="cb5-218"><a href="#cb5-218" aria-hidden="true" tabindex="-1"></a>lag_cov <span class="ot">&lt;-</span> <span class="fu">vcovHC</span>(sys)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
+<span id="cb5-219"><a href="#cb5-219" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> (lags[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">sqrt</span>(lags[<span class="dv">1</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> lags[<span class="dv">2</span>])) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb5-220"><a href="#cb5-220" aria-hidden="true" tabindex="-1"></a>gradient <span class="ot">&lt;-</span> <span class="fu">c</span>(root, <span class="dv">1</span>) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> root <span class="sc">-</span> lags[<span class="dv">1</span>])</span>
+<span id="cb5-221"><a href="#cb5-221" aria-hidden="true" tabindex="-1"></a>root_se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">drop</span>(<span class="fu">crossprod</span>(gradient, lag_cov <span class="sc">%*%</span> gradient)))</span>
+<span id="cb5-222"><a href="#cb5-222" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">root =</span> root, <span class="at">se =</span> root_se, <span class="at">lower =</span> root <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> root_se,</span>
+<span id="cb5-223"><a href="#cb5-223" aria-hidden="true" tabindex="-1"></a>        <span class="at">upper =</span> root <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> root_se), <span class="dv">3</span>)</span>
+<span id="cb5-224"><a href="#cb5-224" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-225"><a href="#cb5-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-226"><a href="#cb5-226" aria-hidden="true" tabindex="-1"></a>So what to report: the AR(2) test, the Sargan or Hansen statistic with its degrees</span>
+<span id="cb5-227"><a href="#cb5-227" aria-hidden="true" tabindex="-1"></a>of freedom, the instrument count next to the number of groups, and the estimate</span>
+<span id="cb5-228"><a href="#cb5-228" aria-hidden="true" tabindex="-1"></a>under at least one narrower instrument set.  The last of those does most of the</span>
+<span id="cb5-229"><a href="#cb5-229" aria-hidden="true" tabindex="-1"></a>work, because it is the one thing in the list that a flexible instrument set cannot</span>
+<span id="cb5-230"><a href="#cb5-230" aria-hidden="true" tabindex="-1"></a>make look good.</span>
+<span id="cb5-231"><a href="#cb5-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-232"><a href="#cb5-232" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb5-233"><a href="#cb5-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-234"><a href="#cb5-234" aria-hidden="true" tabindex="-1"></a>A lagged dependent variable is correlated with the unit effect, so pooled OLS and random effects are inconsistent. Fixed effects is inconsistent too when $T$ is small, because the demeaned lag is correlated with the demeaned error. This is the Nickell bias, roughly $-(1+\gamma)/(T-1)$. Anderson-Hsiao first-differences the model and instruments the lagged difference with earlier levels. Arellano-Bond difference GMM uses all available lags as instruments. Blundell-Bond system GMM adds moments in levels, which helps when the series is persistent but needs an initial-condition restriction.</span>
+<span id="cb5-235"><a href="#cb5-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-236"><a href="#cb5-236" aria-hidden="true" tabindex="-1"></a>On Arellano and Bond's UK firm data, every diagnostic passes for all three instrument sets. Capping the instruments at three lags moves the employment coefficient from about 0.65 to 0.44 and nearly doubles its standard error. System GMM returns a first-lag coefficient above 1 with a small standard error. With both lags, the larger root of the lag polynomial is 1.017, with an approximate 95% interval of $<span class="co">[</span><span class="ot">0.970,1.064</span><span class="co">]</span>$. The point estimate implies an explosive process, and the interval also admits stable dynamics. Report the AR(2) test, the Sargan or Hansen statistic with its degrees of freedom, and the instrument count against the number of groups. Also report the estimate under a narrower instrument set.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

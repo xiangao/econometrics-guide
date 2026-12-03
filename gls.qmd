@@ -85,7 +85,7 @@ variables.
 
 A typical FGLS procedure has three steps. First, run OLS and obtain the residuals $\hat u_t$. Second, use those residuals to estimate the parameters $\gamma$ of the assumed error structure -- for example:
 
-- **Heteroscedasticity of known form**, e.g. $\omega_t^2 = \exp({{\symbf{z}}}_t' \gamma)$: regress $\log(\hat u_t^2)$ on ${\symbf{z_t}}$ to estimate $\gamma$, then set $\hat\omega_t^2 = \exp({{\symbf{z}}}_t' \hat\gamma)$ and apply WLS as above. (The intercept of that auxiliary regression is inconsistent, because $E[\log(u_t^2/\omega_t^2)] \neq 0$ -- it is about $-1.27$ for normal errors. This does not matter for WLS: a constant added to every $\log \hat\omega_t^2$ scales all weights by a common factor, which leaves $\hat\beta$ unchanged. It does matter if the fitted $\hat\omega_t^2$ are wanted as variance estimates in their own right.)
+- **Heteroscedasticity of known form.** Write $u_t=\omega_t\epsilon_t$, with $\log\omega_t^2=z_t'\gamma$. Regressing $\log(\hat u_t^2)$ on $z_t$ recovers the variance slopes if $E[\log(\epsilon_t^2)\mid z_t]$ is constant. A common standardized error distribution with a finite log moment suffices. This constant shifts the intercept (by about $-1.27$ for normal errors). The common scale cancels in WLS but matters when reporting fitted variances.
 - **AR(1) serial correlation**, $u_t = \rho u_{t-1} + \epsilon_t$: regress $\hat u_t$ on $\hat u_{t-1}$ to get $\hat\rho$, then quasi-difference each variable as $\tilde y_t = y_t - \hat\rho y_{t-1}$ for $t = 2, \dots, n$ (and similarly for $X$), so that the transformed error is approximately i.i.d.
 
   The first observation is where **Cochrane-Orcutt** [-@cochrane-orcutt-1949] and **Prais-Winsten** [-@prais-winsten-1954] part

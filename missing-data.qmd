@@ -23,19 +23,7 @@ that given what we see, whether a value is missing does not depend on the value 
 
 The MAR case is the one we are interested in.
 
-For MCAR:  you lose efficiency if you simply drop the data.
-For MAR:  if you don't model it, you generally suffer bias as well as efficiency.
-
-"Generally" is doing work in that sentence, because the consequence depends on the
-analysis and not only on the mechanism.  Complete-case regression of $y$ on $X$
-stays consistent for $\beta$ when missingness depends only on $X$ -- which is MAR,
-not MCAR -- because dropping rows on the basis of $X$ leaves the conditional
-distribution of $y$ given $X$ untouched.  What breaks consistency is missingness
-that depends on $y$ itself, or on something unobserved, after conditioning on $X$.
-So MAR is not automatically fatal and MCAR is not the only safe case.  Which it is
-depends on what is missing and on what you are trying to estimate.
-
-If we model missingness, for MCAR, you gain efficiency.  For MAR, you correct bias and gain efficiency.
+Under MCAR, discarding incomplete rows can cost precision. Under MAR the consequence depends on what is missing and on the estimand. If outcome observation depends only on fully observed regressors $X$, the conditional distribution of $Y$ given $X$ is the same among respondents. Complete-case regression can then consistently estimate a correctly specified conditional mean. If response changes the distribution of $X$, the respondent mean can still differ from the population mean. Estimating that population mean requires accounting for selection.
 
 ## Old methods
 
