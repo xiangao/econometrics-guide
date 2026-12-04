@@ -13,7 +13,7 @@ Data set like:
 
 ## Different cases under different assumptions
 
-1. Missing completely at Random (MCAR):  the occurrence of missing data is not related to the missing value, the values of any other variables, or the pattern of missingness in other variables.  Too good to be true situation.
+1. Missing completely at Random (MCAR):  the joint missingness pattern is independent of all full-data values. One fair coin independent of the data can determine whether two variables are observed together.
 
 2. Missing at Random (MAR): the probability that a value is missing depends only on data we observe.  Write $R$ for the missingness indicator and split the data into an observed and a missing part.  MAR is the restriction
 $$R \perp Y_{mis} \mid Y_{obs},$$
