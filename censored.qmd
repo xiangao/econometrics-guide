@@ -338,8 +338,11 @@ $$ {#eq-censored-21}
 
 with $u_{1t}$ and $u_{0t}$ each allowed to correlate with $v_t$ (two selection
 parameters, $\rho_1$ and $\rho_0$, rather than one). This is the Roy model, and the
-treatment effect ${{\symbf{X}}}_t(\beta_1-\beta_0)$ then varies with ${\symbf{X_t}}$ instead
-of being a constant. The distinction matters in practice: if the returns to
+individual gain is $X_t(\beta_1-\beta_0)+u_{1t}-u_{0t}$. If each
+potential-outcome error has mean zero given $X_t$, the mean gain at those
+covariates is $X_t(\beta_1-\beta_0)$. People who choose treatment can have
+a different mean gain at the same $X_t$ when selection is related to the
+difference in their potential-outcome errors. The distinction matters in practice: if the returns to
 education genuinely differ between union and non-union jobs, the common-slope model
 above will report a single $\delta$ that is some average of them and will not reveal
 the heterogeneity. Fitting it requires two outcome equations rather than one

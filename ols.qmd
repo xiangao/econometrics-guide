@@ -228,32 +228,23 @@ $$
 {{\mathrm{E}}} {\symbf{(u|X)=0,
 }}$$ {#eq-ols-19}
 
-that is, all explanatory variables which form the columns of ${\symbf{X}}$
-are exogenous.  This condition is weaker than the independence
-condition that $u$ and $X$ are independent. This says that given ${\symbf{X}}$, the expected value of ${\symbf{u}}$ is zero; it implies that the model
-is correctly specified.  That is, ${\symbf{y}}$ is a linear function of ${\symbf{X}}$.
+Given the design, the conditional mean of the outcome is $E[y \mid X] = X\beta$.
+Individual outcomes vary around that mean. With full column rank, @eq-ols-18
+gives the exact condition for conditional unbiasedness: $X'E[u \mid X]=0$
+almost surely. Strict exogeneity in @eq-ols-19 is sufficient.
 
-In the context of cross-sectional data, this assumption is plausible.
-However, when we have time series data, the assumption becomes strong,
-because it assumes that the entire series of ${\symbf{X}}$ has no
-relationship with the error term.  In a time series context, this is
-hard to satisfy.  Strictly, unbiasedness needs only $X'E(u \mid X) = 0$, so a
-failure of @eq-ols-19 does not by itself prove bias, but in time series it
-typically produces it.
-
-For example, suppose we have a model
+In a time series, the design includes future rows. To see why this matters,
+consider the autoregression
 
 $$ y_t = \beta_1 + \beta_2 y_{t-1} + u_t, \quad u_t \sim {{\mathrm{IID}}} (0, \sigma^2). $$ {#eq-ols-20}
 
-In this simple model, even if we assume that $y_{t-1}$ and $u_t$ are
-uncorrelated, OLS estimator is still biased.  That is because
-${{\mathrm{E}}} {\symbf{(u|X)=0}}$
-is not satisfied.  The problem is not that $y_{t-1}$ contains the older errors
-$u_{t-1}, u_{t-2}, \ldots$; those are uncorrelated with $u_t$.  It is that $u_t$
-enters $y_t$, and $y_t$ is the regressor in the next row.  Conditioning on the
-whole regressor matrix $X$ means conditioning on future rows, and those depend on
-$u_t$, so $E(u_t \mid X) \neq 0$.
-
+The current shock enters $y_t$, which becomes the regressor in the next row.
+We can calculate the bias in a two-period example. Set $y_0=0$ and both true
+coefficients to zero. Let the two shocks independently take values $-1$ and $1$
+with equal probability. Fitting an intercept and slope to the two observations
+gives $\hat\beta_2=(y_2-y_1)/y_1$. The slope is zero when the shocks agree and
+$-2$ when they differ. Each event has probability one half, so the expected
+slope is $-1$ even though the true slope is zero.
 
 There is a weaker condition -- weaker than the strict exogeneity above, and in fact
 the weakest of the conditions in this chapter:
@@ -276,15 +267,14 @@ consistency but not necessary: what consistency actually requires is the moment
 condition at the foot of the list below.
 
 - **Strict exogeneity**, $E[u_t \mid X_1, \dots, X_n]=0$: the error in every
-  period is mean-independent of the regressors in *every* period.  This is what
-  unbiasedness requires, and what the lagged-dependent-variable example above
-  violates.
+  period has conditional mean zero given the full design. This suffices for
+  conditional unbiasedness.
 - **Predeterminedness**, $E[u_t \mid \mathcal F_t]=0$, where
   $\mathcal F_t = \sigma(X_1, \dots, X_t)$ is the regressor history through period
-  $t$ -- equivalently, $X_t$ is orthogonal to the
-  current and all *future* errors, while being allowed to correlate with *past*
-  errors.  This is the relevant condition in models with a lagged dependent
-  variable.
+  $t$. This implies that $X_t$ is orthogonal to the current and all future
+  errors. The converse can fail even with one regressor. Let $X$ take the
+  values $-1,0,1$ with equal probabilities and set $u=3X^2-2$. Then
+  $E[u]=E[Xu]=0$, yet $E[u\mid X=0]=-2$.
 - **Contemporaneous exogeneity**, $E[u_t \mid X_t]=0$.
 - **Contemporaneous orthogonality**, $E[X_t u_t]=0$ -- mere zero correlation. This
   is weakest of all, and it is what consistency actually needs: together with a
