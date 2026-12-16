@@ -492,15 +492,29 @@ set matsize 4000
 use "CROSSED_ContestUserActivity FEB 2014 temp.dta", clear
 *sample 10
 
+* In this file five rows have neither a user ID nor either outcome.
+* Check this before excluding them. The five covariates to impute
+* are allowed to be missing.
+generate byte incomplete = missing(has_won, has_submitted, gender_code, expert_cat2, expert_cat3, expert_cat4, submissions_count, log_cash_000, ave_numConcurrentContest, user_id)
+count if incomplete
+assert r(N) == 5
+assert missing(has_won) &amp; missing(has_submitted) &amp; missing(user_id) if incomplete
+drop if incomplete
+drop incomplete
+assert _N == 850430
+
+* mi register limits imputed variable names to 29 characters.
+rename user_country_opennessValue_ctr user_open_ctr
 mi set flong
 *local dummies "x1 x2"
-local continuous "CulturalDist_KS5D_ctr tight_ctr targ_tight_ctr user_country_opennessValue_ctr targetcntropennes2010_ctr"
+local continuous "CulturalDist_KS5D_ctr tight_ctr targ_tight_ctr user_open_ctr targetcntropennes2010_ctr"
 
 mi register imputed `continuous'
 mi impute chained  (regress) `continuous' = has_won has_submitted gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count log_cash_000 ave_numConcurrentContest, add(10) rseed(1)
 
 mi estimate, cmdok: heckprob has_won c.CulturalDist_KS5D_ctr##c.tight_ctr targ_tight_ctr gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count, select (has_submitted = c.CulturalDist_KS5D_ctr##c.tight_ctr log_cash_000 gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count ave_numConcurrentContest) vce (cluster user_id) difficult nonrtol</code></pre>
-<p>This is a sample code. In stata, you have to do “mi set”, then “mi register” to register variables you need to impute. Then “mi impute chained” if you have multiple variables to impute. Each imputed variable is then predicted from the other imputed variables in the chain and from whatever complete variables are listed after <code>=</code>. Registering a variable as regular does not put it in the imputation model; only listing it after <code>=</code> does. The command above lists the outcomes and the complete analysis covariates there, so the imputations respect the relationships the analysis estimates. Then do “mi estimate”.</p>
+<p>We first check the rows missing a predictor or outcome outside the imputation set. In this file the same five rows also lack a user identifier and both outcomes. We exclude those rows and retain the incomplete covariates for imputation.</p>
+<p>In Stata, <code>mi set</code> declares the storage style and <code>mi register</code> records which variables we impute. Each chained regression uses the other imputed variables and the predictors listed after <code>=</code>. Registering a variable as regular does not add it to that list. The selection and outcome equations include an interaction between cultural distance and tightness. Including the two main effects and both outcomes in additive imputation regressions does not guarantee that the imputations preserve this interaction. We use <code>mi estimate</code> to pool the ten fitted models.</p>
 </section>
 </section>
 <section id="summary" class="level2" data-number="12.4">
@@ -1161,23 +1175,38 @@ Rubin, Donald B. 1987. <em>Multiple Imputation for Nonresponse in Surveys</em>. 
 <span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a><span class="in">    use "CROSSED_ContestUserActivity FEB 2014 temp.dta", clear</span></span>
 <span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a><span class="in">    *sample 10</span></span>
 <span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a><span class="in">    mi set flong</span></span>
-<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a><span class="in">    *local dummies "x1 x2"</span></span>
-<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a><span class="in">    local continuous "CulturalDist_KS5D_ctr tight_ctr targ_tight_ctr user_country_opennessValue_ctr targetcntropennes2010_ctr"</span></span>
-<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a><span class="in">    mi register imputed `continuous'</span></span>
-<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a><span class="in">    mi impute chained  (regress) `continuous' = has_won has_submitted gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count log_cash_000 ave_numConcurrentContest, add(10) rseed(1)</span></span>
-<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a><span class="in">    mi estimate, cmdok: heckprob has_won c.CulturalDist_KS5D_ctr##c.tight_ctr targ_tight_ctr gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count, select (has_submitted = c.CulturalDist_KS5D_ctr##c.tight_ctr log_cash_000 gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count ave_numConcurrentContest) vce (cluster user_id) difficult nonrtol</span></span>
-<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a>This is a sample code.  In stata, you have to do "mi set", then "mi register" to register variables you need to impute.  Then "mi impute chained" if you have multiple variables to impute.  Each imputed variable is then predicted from the other imputed variables in the chain and from whatever complete variables are listed after <span class="in">`=`</span>.  Registering a variable as regular does not put it in the imputation model; only listing it after <span class="in">`=`</span> does.  The command above lists the outcomes and the complete analysis covariates there, so the imputations respect the relationships the analysis estimates.  Then do "mi estimate".</span>
-<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
-<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a>What missing data cost depends on why the data are missing and on what we estimate. Under MCAR, dropping incomplete rows loses only efficiency. Under MAR, missingness depends only on observed data. That cannot be tested, and ignoring it generally biases the estimates, although complete-case regression stays consistent when missingness depends only on the regressors. Under MNAR no model-free fix exists. Mean imputation and single regression imputation understate the variability of the imputed values and so understate standard errors.</span>
-<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a>Multiple imputation draws the imputation model's parameters and a residual for each of $M$ imputed data sets, then combines the estimates with Rubin's rules, adding the within- and between-imputation variance. MICE imputes one variable at a time in a chain. Predictive mean matching is the usual default. Bayesian data augmentation and FIML handle the missing values inside the model. These last two need ignorability, which is MAR plus parameters of the missingness mechanism that are separate from the model's.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a><span class="in">    * In this file five rows have neither a user ID nor either outcome.</span></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a><span class="in">    * Check this before excluding them. The five covariates to impute</span></span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a><span class="in">    * are allowed to be missing.</span></span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a><span class="in">    generate byte incomplete = missing(has_won, has_submitted, gender_code, expert_cat2, expert_cat3, expert_cat4, submissions_count, log_cash_000, ave_numConcurrentContest, user_id)</span></span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a><span class="in">    count if incomplete</span></span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a><span class="in">    assert r(N) == 5</span></span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a><span class="in">    assert missing(has_won) &amp; missing(has_submitted) &amp; missing(user_id) if incomplete</span></span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a><span class="in">    drop if incomplete</span></span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a><span class="in">    drop incomplete</span></span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a><span class="in">    assert _N == 850430</span></span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a><span class="in">    * mi register limits imputed variable names to 29 characters.</span></span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a><span class="in">    rename user_country_opennessValue_ctr user_open_ctr</span></span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a><span class="in">    mi set flong</span></span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a><span class="in">    *local dummies "x1 x2"</span></span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a><span class="in">    local continuous "CulturalDist_KS5D_ctr tight_ctr targ_tight_ctr user_open_ctr targetcntropennes2010_ctr"</span></span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a><span class="in">    mi register imputed `continuous'</span></span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a><span class="in">    mi impute chained  (regress) `continuous' = has_won has_submitted gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count log_cash_000 ave_numConcurrentContest, add(10) rseed(1)</span></span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a><span class="in">    mi estimate, cmdok: heckprob has_won c.CulturalDist_KS5D_ctr##c.tight_ctr targ_tight_ctr gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count, select (has_submitted = c.CulturalDist_KS5D_ctr##c.tight_ctr log_cash_000 gender_code expert_cat2 expert_cat3 expert_cat4 submissions_count ave_numConcurrentContest) vce (cluster user_id) difficult nonrtol</span></span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a>We first check the rows missing a predictor or outcome outside the imputation set. In this file the same five rows also lack a user identifier and both outcomes. We exclude those rows and retain the incomplete covariates for imputation.</span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-202"><a href="#cb2-202" aria-hidden="true" tabindex="-1"></a>In Stata, <span class="in">`mi set`</span> declares the storage style and <span class="in">`mi register`</span> records which variables we impute. Each chained regression uses the other imputed variables and the predictors listed after <span class="in">`=`</span>. Registering a variable as regular does not add it to that list. The selection and outcome equations include an interaction between cultural distance and tightness. Including the two main effects and both outcomes in additive imputation regressions does not guarantee that the imputations preserve this interaction. We use <span class="in">`mi estimate`</span> to pool the ten fitted models.</span>
+<span id="cb2-203"><a href="#cb2-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-204"><a href="#cb2-204" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb2-205"><a href="#cb2-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-206"><a href="#cb2-206" aria-hidden="true" tabindex="-1"></a>What missing data cost depends on why the data are missing and on what we estimate. Under MCAR, dropping incomplete rows loses only efficiency. Under MAR, missingness depends only on observed data. That cannot be tested, and ignoring it generally biases the estimates, although complete-case regression stays consistent when missingness depends only on the regressors. Under MNAR no model-free fix exists. Mean imputation and single regression imputation understate the variability of the imputed values and so understate standard errors.</span>
+<span id="cb2-207"><a href="#cb2-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-208"><a href="#cb2-208" aria-hidden="true" tabindex="-1"></a>Multiple imputation draws the imputation model's parameters and a residual for each of $M$ imputed data sets, then combines the estimates with Rubin's rules, adding the within- and between-imputation variance. MICE imputes one variable at a time in a chain. Predictive mean matching is the usual default. Bayesian data augmentation and FIML handle the missing values inside the model. These last two need ignorability, which is MAR plus parameters of the missingness mechanism that are separate from the model's.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

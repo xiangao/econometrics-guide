@@ -160,10 +160,10 @@ Materials drawn from Davidson and MacKinnon's *Econometric Theory and Methods*, 
 > mean something, and synthetic difference-in-differences already answers it — which turns out to be
 > the more interesting result, because that estimator is a weighted two-way fixed effects regression,
 > so `tau = sum(omega_it Y_it)` with `omega_it = u_i v_t`, an outer product of **rank one**. Checked
-> against `synthdid` to machine precision. The weights sum to zero along each margin and no cell can
-> take a wrong sign. More generally the rank of the weight matrix is the number of treated cohorts,
-> which puts the plain 2x2, synthetic DiD and staggered TWFE on one footing: block designs are rank
-> one, and only above rank one can a treated cell enter negatively. The chapter's own diagnostics then
+> against `synthdid` to machine precision. The signed margins each sum to zero. In this block
+> design the treated post-treatment cells have positive weights because both corresponding
+> margins are positive. Rank alone does not determine signs. For staggered adoption, the
+> number of treated cohorts bounds the rank from above. The chapter's own diagnostics then
 > read the design — how many controls it effectively uses, which period anchors the counterfactual,
 > and the effective sample size, derived rather than asserted. Synthetic DiD's objective is
 > `fit + zeta^2/ESS`, so it prices match quality against effective size explicitly, and by
@@ -183,3 +183,11 @@ Materials drawn from Davidson and MacKinnon's *Econometric Theory and Methods*, 
 > the answer. All simulations and figures retained. Dropped: the deviation-slope build-up, the
 > within/between derivation (the result is kept, the derivation is in the Panel Data chapter), and
 > a short-lived section on Borusyak-Hull ex-ante weights.
+
+
+> **2026-12-16** We distinguish the Arellano–Bond AR(2) diagnostic from the moment
+> for a particular lagged instrument in Chapter 11. In Chapter 12 we corrected the
+> Stata example and checked all ten imputations and the pooled model on 850,430
+> observations. Chapter 14 now gives the conditions for equality in the rank bound,
+> explains how control trimming affects weighting, and distinguishes cohort weights
+> from treated observation shares. The simulations compare bias and RMSE separately.
