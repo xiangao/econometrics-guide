@@ -106,7 +106,7 @@ A typical FGLS procedure has three steps. First, run OLS and obtain the residual
   regressors when $\rho$ is near 1 -- not because that row is weighted heavily,
   but because the others are weighted lightly. Prefer Prais-Winsten.
 
-Third, run OLS on the transformed (weighted or quasi-differenced) data to get the FGLS estimator $\hat\beta_{FGLS}$. FGLS is consistent and asymptotically efficient under two requirements, not one: the assumed *form* of ${\symbf{\Omega}}$ must be correct, and $\hat\gamma$ must be consistent for $\gamma$ within that form -- alongside the usual exogeneity, rank and moment conditions. A consistent $\hat\gamma$ inside a misspecified covariance model does not help. Either way FGLS is generally biased in finite samples, since $\hat\Omega$ depends on the first-stage OLS residuals.
+Third, run OLS on the transformed data. Under the usual exogeneity, rank and moment conditions, a correctly specified covariance model and a consistent estimate of its parameters give FGLS the same limiting distribution as GLS when the estimated weights have negligible first-order error. With a misspecified covariance model, we must check the weighted moment conditions for consistency and compare the resulting variance with the GLS bound. Estimating the weights from the same data can introduce finite-sample bias.
 
 ## Efficiency of GLS
 
@@ -137,7 +137,7 @@ $$
 = D\,\Omega\, D' \ge 0}}.
 $$ {#eq-gls-gm2}
 
-No linear unbiased estimator can have a smaller variance than GLS.
+For any contrast $v'\beta$, the excess variance is $(D'v)'\Omega(D'v)$. With positive definite $\Omega$, it vanishes exactly when $D'v=0$. Two weighting schemes can give the same estimate of a contrast.
 
 When ${\symbf{\Omega = \sigma^2 I}}$, GLS reduces to OLS, and this is
 the ordinary Gauss-Markov theorem: OLS is BLUE under
@@ -145,7 +145,7 @@ homoscedasticity and no serial correlation.
 
 ### GLS versus OLS with Robust Standard Errors
 
-The Gauss-Markov result says GLS is more efficient than OLS when
+GLS is at least as efficient as OLS when
 ${\symbf{\Omega}}$ is known.  In practice ${\symbf{\Omega}}$ is never
 known, and we face a choice: estimate ${\symbf{\Omega}}$ and use FGLS,
 or use OLS with a sandwich variance estimator [@white-1980; @newey-west-1987], as in the
@@ -172,9 +172,9 @@ When the error structure is well understood --- for example,
 heteroscedasticity that follows a known function of observables, or
 AR(1) serial correlation whose form is dictated by the data
 generating process --- FGLS can deliver substantial efficiency gains.
-The efficiency improvement is largest when the heterogeneity in
-error variances is large, since GLS downweights noisy observations
-that OLS treats equally.
+The gain depends on the design as well as the variances. In a regression
+on group indicators alone, any positive weights constant within each group
+give the same group means, even when the groups have different variances.
 
 When the error structure is unknown or hard to model correctly,
 FGLS carries a specification risk.  If ${\symbf{\hat\Omega}}$ is
@@ -201,4 +201,4 @@ than estimated freely.
 
 When the error covariance $\Omega$ is not $\sigma^2 I$, GLS transforms the model so that the transformed errors are spherical, then applies OLS. The result, $(X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y$, is the best linear unbiased estimator when $\Omega$ is known. Weighted least squares is the special case of heteroscedastic, uncorrelated errors. Feasible GLS estimates $\Omega$ from OLS residuals first. For AR(1) errors, Prais-Winsten keeps the first observation that Cochrane-Orcutt drops.
 
-In practice $\Omega$ is unknown. FGLS is efficient only when the form of $\Omega$ is right. OLS with robust or HAC standard errors stays valid without modelling $\Omega$, at some cost in efficiency. The modern default is OLS with robust standard errors, keeping GLS for cases where the error structure is well understood, as in the random effects model.
+In practice we estimate $\Omega$. Correct covariance modeling can improve precision. Different covariance models can also give exactly the same coefficients. When we have little information about the errors, we often use OLS with a sandwich variance estimate suited to the dependence in the data.

@@ -165,20 +165,20 @@ clusters by unit to allow serial correlation within $i$.
 
 ## Fixed effects or random effects: the Hausman test
 
-Random effects is more efficient (it uses both within and between
-variation) but is consistent only if $c_i$ is uncorrelated with
-${{\symbf{x}}}_{it}$; fixed effects is consistent either way. The @hausman-1978 test
-compares the two estimators:
+Random effects uses both within and between variation. Under the usual
+exogeneity and covariance assumptions it is at least as efficient as fixed
+effects. Fixed effects allows the regressors to correlate with the unit effect.
+The @hausman-1978 test compares the common coefficients. Its statistic
 
 $$
 H = (\hat\beta_{FE}-\hat\beta_{RE})'\,[\hat V(\hat\beta_{FE})-\hat V(\hat\beta_{RE})]^{-1}\,(\hat\beta_{FE}-\hat\beta_{RE}) \;\sim\; \chi^2_k
 $$ {#eq-panel-data-7}
 
-under the null that random effects is consistent. A large $H$ (small
-$p$-value) favors fixed effects. In R this is `phtest(fe, re)` from the
-`plm` package; in Stata, `hausman fe re`.
+has the indicated asymptotic law under the classical null when the $k$ scaled
+differences have nonsingular limiting covariance. A large $H$ casts doubt on random effects. In R we use
+`phtest(fe, re)` from `plm`. In Stata we use `hausman fe re`.
 
-**Caveat: this classic form requires RE to be efficient.** The formula above relies on $\hat V(\hat\beta_{FE})-\hat V(\hat\beta_{RE})$ being positive semi-definite, which in turn requires the RE estimator to actually be the *efficient* estimator under the null -- true only under the RE model's homoscedasticity and no-serial-correlation assumptions. If you are using robust or cluster-robust covariance matrices (the usual practice when errors are heteroscedastic or serially correlated), RE is generally no longer efficient, the covariance difference can fail to be positive definite, and the classic Hausman test statistic can be negative or otherwise ill-behaved. In that case, use a regression-based Hausman test instead: augment the RE (or pooled) regression with the within-unit means of the time-varying regressors (Mundlak's approach) or with the demeaned regressors themselves (Wooldridge's regression-based test), and test the added coefficients jointly with a standard (robust) Wald test -- this is valid under heteroscedasticity/clustering and reduces to the same idea as the classic Hausman test under its assumptions.
+Why subtract two covariance matrices? Under the classical assumptions the efficient random effects estimator is asymptotically uncorrelated with the difference between the estimators. The variance of that difference then equals the fixed effects variance minus the random effects variance. A positive semidefinite difference alone cannot establish the covariance identity. With heteroskedasticity or serial correlation, subtracting two robust covariance estimates can even give an indefinite matrix. We can instead add the unit means of the time-varying regressors to the regression and test their coefficients jointly with a cluster-robust Wald test, assuming independent units and enough clusters.
 
 ## Collapse to unit means, or keep the long format?
 
@@ -364,6 +364,6 @@ out in [Interpreting OLS: Effect Weights](interpreting-ols.qmd) and its companio
 
 ## Summary
 
-Panel data let us control for a unit effect that is fixed over time. Random effects puts it in the error and estimates by feasible GLS. That is efficient, but it is consistent only if the unit effect is uncorrelated with the regressors. Fixed effects removes the unit effect by demeaning within units. It is consistent when the unit effect is correlated with the regressors, but it still needs strict exogeneity of the remaining error, and it cannot estimate time-invariant regressors. The Hausman test compares the two. Its regression form, via the Mundlak device, stays valid with robust standard errors.
+Random effects treats the unit effect as part of the error and uses feasible GLS. The usual efficiency argument assumes exogeneity and a correctly specified covariance model. Fixed effects removes the unit effect by demeaning within units. It allows the unit effect to correlate with regressors and still needs strict exogeneity of the remaining error. It cannot estimate time-invariant coefficients. The Mundlak regression lets us test the restrictions on the within and between coefficients using cluster-robust inference.
 
 Collapsing to unit means loses nothing when every regressor is constant within units in a balanced panel, apart from the degrees of freedom, which should be $N-k$. With a time-varying regressor, collapsing leaves only the between estimator. In the simulation it returns about 1.85 against a true 1, pooled OLS about 1.48, and fixed effects about 0.99. The Mundlak regression recovers the within and between estimates in one fit.

@@ -1,0 +1,37 @@
+name = "ScoreCLT"
+defaultTargets = ["ScoreCLT"]
+
+[[lean_lib]]
+name = "ScoreCLT"
+
+[[lean_lib]]
+name = "Wald"
+
+[[lean_lib]]
+name = "ChowLaw"
+
+[[lean_lib]]
+name = "FeasibleGLS"
+
+[[lean_lib]]
+name = "EconometricsLean.PWWeights"
+
+[[lean_lib]]
+name = "EconometricsLean.CLRCalibration"
+
+[[lean_lib]]
+name = "EconometricsLean.CLRCompat"
+
+[[lean_lib]]
+name = "HazardSampling"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CoxCurvature"
+
+[[lean_lib]]
+name = "EconometricsLean.CoxSampling"

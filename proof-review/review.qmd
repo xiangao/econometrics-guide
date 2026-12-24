@@ -1,0 +1,120 @@
+---
+title: "What the Lean proofs establish"
+subtitle: "Efficiency, instrumental variables and controlled direct effects"
+date: "2026-12-24"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    toc-title: "In this review"
+    html-math-method:
+      method: mathjax
+      url: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+    include-in-header:
+      text: |
+        <script>window.MathJax = {tex: {processEscapes: true}};</script>
+        <style>
+        main {max-width: 47rem;}
+        main h2 {color:#134e4a;}
+        main a {color:#075e65;}
+        .index h3 {font-size:1.15rem; margin-top:1.7rem;}
+        .index a {overflow-wrap:anywhere;}
+        .index .sources {font-size:.9em;}
+        </style>
+execute:
+  echo: false
+---
+
+```{r}
+#| include: false
+d <- read.csv("../lean/statement-checks.csv", colClasses="character", na.strings=NULL)
+r <- read.delim("../lean/lean-revisions.tsv",colClasses="character",quote="",comment.char="")
+u <- unique(d[c("book","source","line","theorem")])
+count <- table(u$book)
+stopifnot(all(count == c(1012,4539,1984)), !any(nzchar(d$direct_match)), nrow(r)==11)
+books <- c("1"="econometrics-guide","2"="causal_econometrics_guide","4"="blog_book")
+```
+
+We revised seven chapters. The largest change is in [Book 4](#book-four). We now derive the controlled direct effect from the two treatment arms and show why a continuous mediator needs a separate argument. In [Book 1](#book-one), different GMM weights can attain the same efficiency bound. In [Book 2](#book-two), the limiting behavior of two fitted procedures remains open.
+
+## Book 1 · When different weights agree {#book-one}
+
+Let $a,b,e$ be independent fair signs. Take $Z=(1,a,b)'$, $u=e\sqrt{1+ab/2}$ and $x=a+b+u$. The instruments are valid for $y=\alpha+\beta x+u$. Both predict the endogenous regressor. The error variance conditional on $Z$ is either $1/2$ or $3/2$.
+
+Writing $G=E[Z(1,x)]$, $Q=E[ZZ']$ and $S=E[u^2ZZ']$, the [eight-outcome calculation](https://github.com/xiangao/econometrics-guide/blob/master/lean/EconometricsLean/GmmEquality.lean#L32) gives
+
+$$
+Q=I,\quad G=\begin{pmatrix}1&0\\0&1\\0&1\end{pmatrix},\qquad
+S=\begin{pmatrix}1&0&0\\0&1&1/2\\0&1/2&1\end{pmatrix}.
+$$
+
+For $A(W)=(G'WG)^{-1}G'W$, Lean [verifies both inverses and the equality](https://github.com/xiangao/econometrics-guide/blob/master/lean/EconometricsLean/GmmEquality.lean#L69)
+
+$$
+A(Q^{-1})=A(S^{-1})=\begin{pmatrix}1&0&0\\0&1/2&1/2\end{pmatrix}.
+$$
+
+Both procedures give the two excluded instruments equal influence on the slope. They attain the same asymptotic variance. The [equality theorem](https://github.com/xiangao/econometrics-guide/blob/master/lean/EconometricsLean/GmmEquality.lean#L122) also gives the condition for equality when we add valid moments in a dynamic panel.
+
+## Book 2 · What the fitted procedure adds {#book-two}
+
+[Instrumental variables](https://xiangao.github.io/causal_econometrics_guide/lean/CausalEconometrics.html#how-large-can-the-error-be-under-zero-effects). Let $p$ be the instrument propensity and $q$ its linear projection including an intercept. With zero treatment effects and baseline outcome $1\{p>q\}$, the IV numerator is $E|p-q|/2$. This proves why exact projection matters for a guarantee across outcomes. A particular outcome can still yield the correct slope.
+
+The [fixed forest](https://xiangao.github.io/causal_econometrics_guide/lean/CausalEconometrics.html#what-do-the-fitted-forests-change) in Chapter 14 has at most 15,500 cuts. It cannot consistently recover this propensity curve. The value $0.58046$ uses the true conditional means. Approximation errors may cancel in the fitted ratio, so the forest result alone leaves its limit undetermined.
+
+[Bootstrap inference](https://xiangao.github.io/causal_econometrics_guide/lean/CausalEconometrics.html#does-the-default-logit-fit-meet-the-score-condition). We draw 2,000 independent observations with $X$ and $\varepsilon$ independent standard normals, $A\mid X$ Bernoulli with probability $\Lambda(X)$ independent of $\varepsilon$, and $Y=2A+X+\varepsilon/2$. We ask whether the fitted regressions are accurate enough for the fixed-500 percentile limit.
+
+Let $L_n$ sum the absolute values of the five averaged fitting equations. If $L_n\le n^{-1/2}$, then $n^{1/4}L_n\le n^{-1/4}$. The new theorem also needs a lower bound on the design matrices. For each resample, the probability of failing either check must vanish. At $\kappa=0.001$, all 500 resamples passed. A [population calculation](https://github.com/xiangao/causal_econometrics_guide/blob/master/lean/output/chapter23-backdoor.md) gives a residual near $-6.89\times10^{-12}$ when the default deviance rule stops. Its small magnitude at this sample size cannot certify an asymptotic rate. We have no evidence here of a coverage failure.
+
+## Book 4 · Why the two arm means matter {#book-four}
+
+At a fixed discrete level $m$ the [two-arm proof](https://github.com/xiangao/blog_book/blob/master/lean/sampling/TopicsSampling/ControlledArms.lean#L16) uses integrable potential outcomes, consistency, conditional independence and positive treatment and mediator probabilities. It derives
+
+$$
+E[Q(1,m,W)-Q(0,m,W)]=E[Y(1,m)-Y(0,m)].
+$$
+
+The left side uses observed cell regressions. The right side compares interventions. If $Y(a,m)=1/U+a$ with $U$ uniform on $(0,1)$, the difference is one but neither arm has a finite mean. We require both means to exist before subtracting them.
+
+For a continuous mediator, randomize treatment independently of $U$ and let $M=U$. Compare $Y(a,m)=a$ with $Y(a,m)=a\,1\{m=U\}$. Both yield $Y=A$ in the data. For any fixed $m$, the second response vanishes almost surely. Both mean curves are continuous. The controlled effects are one and zero. This counterexample explains why continuity cannot supply the missing identification argument.
+
+## What we checked {#checks}
+
+Three independent AI reviews identified candidate gaps. We compared the affected passages with the hypotheses, derivations and boundary cases. We rebuilt the six Lean libraries and checked axiom dependencies. We then compared each public theorem's conclusion with its propositional hypotheses and the immediate proof fields of ordinary structures, using reducible definitions and expanding local let bindings.
+
+| Book | Public declarations by source location | Direct matches |
+|:--|--:|--:|
+| 1 · Econometrics Guide | 1,012 | 0 |
+| 2 · Causal Econometrics | 4,539 | 0 |
+| 4 · Topics | 1,984 | 0 |
+| Total | 7,535 | 0 |
+
+The [scan](statement-checks.csv) counts shared source locations once in this table. It tests four planted repetitions and one different conclusion in each environment. It skips type class fields and does not detect all logical equivalents, inconsistent premises or restrictions hidden in definitions. We examined the [11 claims below](lean-revisions.tsv) in detail. The global scan is a narrower test.
+
+## Passage and proof register
+
+Book numbers follow the published editions. Links open the chapters and Lean source files. See the [reproduction instructions](https://github.com/xiangao/econometrics-guide/tree/master/proof-review) for the statement check. The register pins the reviewed lines by their SHA-256 hashes. We keep historical reviews tied to their original editions.
+
+::: {.index}
+
+```{r}
+#| results: asis
+for (i in seq_len(nrow(r))) {
+  x <- r[i,]
+  base <- sprintf("https://xiangao.github.io/%s/%s.html",books[[x$book]],x$chapter_file)
+  cat(sprintf("\n### %s\n\n",x$claim))
+  cat(x$conditions, x$boundary, "\n\n")
+  targets <- strsplit(x$declarations, " ",fixed=TRUE)[[1]]
+  proofs <- vapply(targets,function(t) {
+    h <- u[u$book==x$book & endsWith(u$theorem,paste0(".",t)),]
+    stopifnot(nrow(h)==1L)
+    path <- sub("^[^/]+/","",h$source)
+    sprintf("[%s](https://github.com/xiangao/%s/blob/master/lean/%s#L%s)",t,books[[x$book]],path,h$line)
+  },character(1))
+  cat(sprintf("::: {.sources}\n[Book %s, Chapter %s](%s) · Lines %s–%s · %s\n:::\n\n",
+    x$book,x$chapter,base,x$first,x$last,paste(proofs,collapse=" · ")))
+}
+```
+
+:::

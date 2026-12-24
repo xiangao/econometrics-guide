@@ -201,8 +201,8 @@ consistent weighting (often the identity, or $({\symbf{Z'Z)^{-1}}}$ -- scalar
 multiples of ${\symbf{W}}$ leave the minimizer unchanged, so with $\bar m$ defined as a
 sample average this can equally be written $[n^{-1}{\symbf{Z'Z}}]^{-1}$), estimates $\hat
 S$ from the resulting residuals, and re-minimizes: two-step GMM.  Stopping at
-$W = ({\symbf{Z'Z)^{-1}}}$ is exactly 2SLS, which is therefore efficient GMM only
-under homoskedasticity.
+$W=(Z'Z)^{-1}$ gives 2SLS. Under iid sampling and conditional homoskedasticity, $S$ is proportional to $E[ZZ']$, so 2SLS is efficient for these moments. Other designs can attain the same bound.
+For example, take independent fair signs $a,b,e$, instruments $Z=(1,a,b)'$, error $u=e\sqrt{1+ab/2}$, regressor $x=a+b+u$ and outcome $y=\alpha+\beta x+u$. Both excluded instruments predict $x$. The conditional error variance is $1/2$ or $3/2$. Yet $E[ZZ']=I$ and $S=E[u^2ZZ']$ has unit diagonal with the only nonzero off-diagonal entries $S_{23}=S_{32}=1/2$. The first stage uses $a+b$. Its coefficient vector $(0,1,1)'$ is an eigenvector of $S$. Both 2SLS and efficient GMM give the slope the same first-order weights $(0,1/2,1/2)$ on the three sample moments.
 
 ### An example
 
@@ -261,11 +261,11 @@ whatever the weighting matrix. The output says so -- the $J$-test reports
 "degrees of freedom is 0", and its value ($\sim 10^{-26}$) is numerical noise
 rather than evidence. Second, `gmm()` is using an optimal two-step weighting with a
 heteroskedasticity-and-autocorrelation-consistent kernel (note `Method: twoStep` and
-`Kernel: Quadratic Spectral` in the output). Under *over*-identification that
-choice would generally **not** reproduce 2SLS, for exactly the reason given above:
-$W = ({\symbf{Z'Z)^{-1}}}$ is the efficient weighting only under homoskedasticity.
+`Kernel: Quadratic Spectral` in the output).
+Under overidentification the two estimates can differ in a finite sample.
+Equality of asymptotic variances alone does not imply identical estimates.
 
-In OLS case, it would be $E(X u) = 0$.
+Using $x$ as its own instrument gives the OLS moment $E[xu]=0$.
 
 
 ```{r}
@@ -283,19 +283,19 @@ summary(ols)
 
 The example above cannot show what GMM adds, because it is just-identified.  One
 instrument for one endogenous regressor leaves nothing for the weighting matrix to
-do and nothing for a specification test to check.  Two things have to change.  We
-need more instruments than endogenous regressors, and we need errors that are not
-homoskedastic -- under homoskedasticity $({\symbf{Z'Z)^{-1}}}$ already is the efficient
-weighting, so 2SLS and efficient GMM agree and the comparison is empty.
+do and no overidentifying restriction to test. We add a second instrument.
+For an efficiency gain, the change in weights must also change how the
+estimator combines the moments to first order. In this example we make the
+error variance depend on just one of the two instruments.
 
 The design keeps $y = x + z + u$ with $z$ omitted from the regression, so the
 composite error is $z+u$ and $x$ is endogenous through its correlation with $z$.
 There are now two instruments.  Both $w_1$ and $w_2$ correlate $0.5$ with $x$ and
 $0.2$ with each other, and neither correlates with $z$, so both are valid.  The
 error is drawn with standard deviation $\exp(0.8 w_1)$, which leaves
-$E[u \mid w]=0$ intact while making the variance depend on an instrument.  That is
-exactly the case where the efficient weighting differs from
-$({\symbf{Z'Z)^{-1}}}$.  The true coefficient on $x$ is $1$.
+$E[u \mid w]=0$ intact. Here $w_1$ and $w_2$ predict $x$ equally well,
+but large positive values of $w_1$ give especially noisy observations.
+The true coefficient on $x$ is $1$.
 
 ```{r}
 set.seed(66)
@@ -333,11 +333,11 @@ specTest(fit_eff)
 
 Three readings.  The weighting matrix now matters: identity weighting gives
 $1.015$ and the efficient two-step estimator gives $0.989$, where in the
-just-identified case every weighting gave the same number.  The efficiency gain is
-real but modest, and it shows up only against the *robust* 2SLS standard error,
-$0.042$ against $0.046$.  And the classical 2SLS standard error, $0.033$, is far
-too small -- the earlier remark about homoskedasticity, arriving as a number
-instead of a caveat.
+just-identified case every positive definite weighting gave the same number.
+Compare the two-step standard error of $0.042$ with the robust 2SLS
+standard error of $0.046$. The classical 2SLS standard error of $0.033$
+assumes homoskedasticity. It understates uncertainty in this design.
+A single sample cannot establish a strict efficiency gain.
 
 The $J$ statistic is now a test rather than a formality.  It is a joint specification
 test of the moment conditions, not a certificate of instrument validity.  It has one degree of
@@ -482,6 +482,6 @@ definition.
 
 ## Summary
 
-The method of moments sets sample moments equal to their population counterparts. OLS solves the moment condition that the regressors are uncorrelated with the error, and IV solves the same condition with instruments. GMM generalizes this to more moment conditions than parameters, minimizing a weighted quadratic form in the sample moments. The efficient weight is the inverse of the moments' variance, estimated in two steps. 2SLS is the special case that is efficient only under homoskedasticity. GMM asks less than MLE. It needs correct moment conditions and makes no assumption about the full distribution.
+The method of moments matches sample moments to population restrictions. GMM minimizes a weighted quadratic form in the sample moments. With valid moments, full rank and nonsingular moment covariance, weighting by the inverse covariance attains the efficiency bound for those moments. Under iid sampling, conditional homoskedasticity guarantees that 2SLS attains it too. Some heteroskedastic designs give the same result. GMM allows us to leave the rest of the distribution unspecified.
 
 In the just-identified example, GMM and 2SLS coincide and the weighting does not matter. With two instruments and heteroskedastic errors, two-step GMM gives 0.989 against a true 1, with a slightly smaller standard error than robust 2SLS. The $J$ test then has content. It is 1.65 ($p = 0.20$) with valid instruments and 143 when one instrument is made invalid. It cannot say which instrument is at fault, and it has no power when all instruments share the same violation.

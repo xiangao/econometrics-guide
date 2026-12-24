@@ -4,6 +4,8 @@ The book covers the core estimation and inference methods used in applied econom
 
 Examples are in R or Stata, whichever has the cleaner implementation for the procedure at hand. For applied causal-inference material — difference-in-differences, matching, doubly robust methods, mediation, and causal discovery — see the companion books [Introduction to Causal Econometrics](https://xiangao.github.io/causal_econometrics_guide/) and [Topics on Econometrics and Causal Inference](https://xiangao.github.io/blog_book/).
 
+The [Lean proof review](lean/review.html#book-one) shows when different weights give the same efficiency bound. It includes an overidentified example in which 2SLS remains efficient under heteroskedasticity.
+
 ## How to cite {.unnumbered}
 
 Ao, Xiang. *Econometrics Guide*. <https://xiangao.github.io/econometrics-guide/>.

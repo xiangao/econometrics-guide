@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Xiang Ao">
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-24">
 
 <title>Econometrics Guide</title>
 <style>
@@ -287,7 +287,7 @@ try {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 24, 2026</p>
     </div>
   </div>
   
@@ -303,6 +303,7 @@ try {
 <h1 class="unnumbered">Preface</h1>
 <p>The book covers the core estimation and inference methods used in applied econometrics. It begins with OLS — matrix derivation, the conditional expectation function, and the best linear predictor — then moves to maximum likelihood, quasi-MLE and M-estimation, and generalized least squares. Endogeneity, instrumental variables, and GMM follow. The second half treats models for specific data structures: censored and truncated data, discrete choice, count data, panel data, dynamic panels, survival analysis, and missing data. Two closing chapters develop the modern interpretation of OLS under heterogeneous treatment effects: effect weights and outcome weights.</p>
 <p>Examples are in R or Stata, whichever has the cleaner implementation for the procedure at hand. For applied causal-inference material — difference-in-differences, matching, doubly robust methods, mediation, and causal discovery — see the companion books <a href="https://xiangao.github.io/causal_econometrics_guide/">Introduction to Causal Econometrics</a> and <a href="https://xiangao.github.io/blog_book/">Topics on Econometrics and Causal Inference</a>.</p>
+<p>The <a href="lean/review.html#book-one">Lean proof review</a> shows when different weights give the same efficiency bound. It includes an overidentified example in which 2SLS remains efficient under heteroskedasticity.</p>
 <section id="how-to-cite" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="how-to-cite">How to cite</h2>
 <p>Ao, Xiang. <em>Econometrics Guide</em>. <a href="https://xiangao.github.io/econometrics-guide/" class="uri">https://xiangao.github.io/econometrics-guide/</a>.</p>
@@ -785,17 +786,19 @@ try {
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>Examples are in R or Stata, whichever has the cleaner implementation for the procedure at hand. For applied causal-inference material — difference-in-differences, matching, doubly robust methods, mediation, and causal discovery — see the companion books <span class="co">[</span><span class="ot">Introduction to Causal Econometrics</span><span class="co">](https://xiangao.github.io/causal_econometrics_guide/)</span> and <span class="co">[</span><span class="ot">Topics on Econometrics and Causal Inference</span><span class="co">](https://xiangao.github.io/blog_book/)</span>.</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## How to cite {.unnumbered}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>The <span class="co">[</span><span class="ot">Lean proof review</span><span class="co">](lean/review.html#book-one)</span> shows when different weights give the same efficiency bound. It includes an overidentified example in which 2SLS remains efficient under heteroskedasticity.</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>Ao, Xiang. *Econometrics Guide*. <span class="ot">&lt;https://xiangao.github.io/econometrics-guide/&gt;</span>.</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## How to cite {.unnumbered}</span></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="in">```bibtex</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="in">@book{ao_econometrics_guide,</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="in">  author = {Ao, Xiang},</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="in">  title  = {Econometrics Guide},</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="in">  url    = {https://xiangao.github.io/econometrics-guide/}</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>Ao, Xiang. *Econometrics Guide*. <span class="ot">&lt;https://xiangao.github.io/econometrics-guide/&gt;</span>.</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="in">```bibtex</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="in">@book{ao_econometrics_guide,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="in">  author = {Ao, Xiang},</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="in">  title  = {Econometrics Guide},</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="in">  url    = {https://xiangao.github.io/econometrics-guide/}</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

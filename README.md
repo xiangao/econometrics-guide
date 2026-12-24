@@ -191,3 +191,9 @@ Materials drawn from Davidson and MacKinnon's *Econometric Theory and Methods*, 
 > observations. Chapter 14 now gives the conditions for equality in the rank bound,
 > explains how control trimming affects weighting, and distinguishes cohort weights
 > from treated observation shares. The simulations compare bias and RMSE separately.
+
+## December 2026 efficiency review
+
+Chapters 3 and 5 give equality cases for GLS and GMM. Chapter 9 states the covariance identity for the Hausman comparison. Chapter 11 makes the system GMM comparison conditional on valid moments and optimal weighting.
+
+The [Lean proofs and build instructions](lean/README.md) accompany the book.

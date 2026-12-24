@@ -1,0 +1,37 @@
+-- Imports and the theorem inventory are supplied by audit_statements.py.
+structure ReviewWitness (n : Nat) : Prop where
+  positive : 0 < n
+structure ReviewData (n : Nat) where
+  label : String
+  positive : 0 < n
+theorem reviewData (n : Nat) (h : ReviewData n) : 0 < n := h.positive
+theorem reviewField (n : Nat) (h : ReviewWitness n) : 0 < n := h.positive
+theorem reviewDirect (n : Nat) (h : 0 < n) : 0 < n := h
+theorem reviewLet (n : Nat) : let a := n; 0 < a → 0 < n := fun h => h
+theorem reviewDifferent (n : Nat) (h : n = 0) : n + 1 = 1 := by rw [h]
+open Lean Meta Elab Command
+set_option maxHeartbeats 0
+set_option maxRecDepth 8192
+run_cmd do
+ liftTermElabM do
+  let ns := "reviewField reviewDirect reviewLet reviewData reviewDifferent NAMES".splitOn " "
+  let env ← getEnv
+  for s in ns do
+    let n := s.toName
+    let some (.thmInfo ci) := env.find? n | IO.println s!"missing {s}"; continue
+    forallTelescope (← zetaReduce ci.type) fun xs goal => do
+      IO.println s!"checked {s}"
+      for x in xs do
+        let ty ← inferType x
+        if ← isProp ty then
+          if ← withReducible <| isDefEq goal ty then
+            IO.println s!"direct {s} {(← x.fvarId!.getDecl).userName}"
+        if let some h := ty.getAppFn.constName? then
+          if isStructure env h && !(isClass env h || h == ``Iff) then
+            for field in getStructureFields env h do
+              let proj ← mkProjection x field
+              let ft ← inferType proj
+              if ← isProp ft then
+                if ← withReducible <| isDefEq goal ft then
+                  IO.println s!"field {s} {h}.{field}"
+  IO.println s!"scanned {ns.length}"
