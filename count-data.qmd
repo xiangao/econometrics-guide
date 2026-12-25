@@ -106,13 +106,7 @@ past outcomes to later regressors.  The absence of an incidental-parameter probl
 is a statement about estimating $\beta$ alongside the $\alpha_i$, not a licence to
 ignore what the conditional mean assumes.
 
-Therefore, the coefficient estimates are the same for conditional or
-unconditional fixed-effect Poisson model.  That is, in Stata,
-"xtpoisson, fe" will return the same results as "xi: poisson
-i.group", is the same as "xtpqml, fe".  The only difference is that
-"xtpqml, fe" returns "correct" standard errors for QMLE Poisson.
-You can also calculate standard errors with the other commands, using
-clustered standard errors, or bootstrapped standard errors.
+We can try this in Stata. Estimate the model using “xtpoisson, fe” and then include a dummy variable for each group using “xi: poisson i.group”. We get the same slope estimates. We also get these estimates with “xtpqml, fe”. Why use the last command? It gives us the cluster-robust standard errors for Poisson QMLE. We can also cluster the standard errors with the other commands where available, or bootstrap by group.
 
 
 A conditional fixed-effects negative binomial model also exists, from
@@ -126,12 +120,7 @@ conditional mean to be right, since it is a QMLE, which is why it is preferred.
 
 ## Negative Binomial model
 
-The Poisson model has a restrictive property that the conditional
-variance equals the conditional mean.  Often we'll see
-"overdispersion", that is, the variance exceeds the mean, in real
-data.  The negative binomial model is a generalization of poisson
-model which allows for overdispersion by introducing an unobserved
-heterogeneity term.  In a negative binomial model,
+Suppose two people have the same values of all the independent variables. They may still differ in their expected number of visits to a park. If we leave out this heterogeneity we often find that the conditional variance exceeds the conditional mean. This is called “overdispersion”. In the negative binomial model we introduce an unobserved variable in the Poisson mean as follows.
 
 $$
 {{\mathrm{E}}} [Y | X, \tau]=\mu \tau = e^{X' \beta} \cdot \tau
@@ -159,11 +148,7 @@ converges to poisson model.
 
 ## Models for truncated counts
 
-In some situations, all we observe are non-zero counts, because of the
-way data was collected.  For example, we only observe people's visits
-to a park, only if they visit.  To model how many times they visit,
-based on this kind of data set, we need to use zero-truncated count
-models.
+Suppose we have a list of people who visited the park last year and know how many times each person went. We have no observations on people who did not go at all. We have a zero-truncated sample. To get the probability of, say, two visits we have to divide by the probability of at least one visit.
 
 $$
 {{\mathrm{Pr}}} [Y=y | y>0, X]=\frac{{{\mathrm{Pr}}} (y | X) }{{{\mathrm{Pr}}} (y>0 | X)}=
@@ -178,30 +163,13 @@ counts given that we have a positive outcome.  Both zero-truncated poisson ("ztp
 zero-truncated negative binomial ("ztnb" in Stata) are estimated by
 Maximum-likelihood method.
 
-We need to pay extra attention to the "over-dispersion" problem when
-dealing with zero-truncated data.  When data is not truncated,
-coefficients estimated by poisson model is consistent, even if data is
-"overdispersed".  However, if we have zero-truncated sample, then
-"over-dispersion" results in inconsistent coefficient estimation
-[@grogger-carson-1991].  Therefore, "over-dispersion" needs to be
-tested before using a truncated *Poisson* model: under truncation the
-mean-variance restriction stops being innocuous, and violating it breaks
-consistency of the coefficients rather than only the standard errors.
+Why worry about “over-dispersion” here? With the full sample we can consistently estimate the coefficients by Poisson regression if we get the conditional mean right, even if the counts are “overdispersed”. Look at the denominator above. To estimate the same coefficients from the visitors alone we also need the probability of no visit. With “over-dispersion” we can get inconsistent estimates using truncated *Poisson* regression [@grogger-carson-1991]. We should test for “over-dispersion” before using this model. Changing the standard errors will not correct the coefficient estimates.
 
-Overdispersion is not an argument against the truncated negative binomial,
-though -- that model exists precisely to accommodate it.  What it does require is
-that the *form* of the overdispersion match the model.  NB2 comes from a
-particular gamma-mixed Poisson, so overdispersion arising some other way leaves
-the truncated negative binomial misspecified in its turn.  A test tells you that
-equidispersion fails; it does not tell you that the NB2 mixing story is the right
-replacement.
+Can we use a truncated negative binomial regression if we find overdispersion? This depends on the *form* of the overdispersion. In deriving NB2 we assumed a Poisson distribution given the covariates and an unobserved variable with a particular gamma distribution. This gives us a particular probability of no visit. All we learn from rejecting equidispersion is that the conditional mean and variance differ. We may still have the wrong probability of no visit with NB2.
 
 ## The hurdle regression model
 
-Although negative binomial model relaxes the assumption of equal mean
-and variance, some researchers prefer modeling the process of
-generating zeros differently from the process of generating other
-values.  Suppose zero counts are generated by a binary process:
+Even with the negative binomial model we may want to treat zeros separately. Suppose we have data on everybody including people who did not visit the park. We can first model the probability of no visit as follows.
 
 
 $$
@@ -210,11 +178,7 @@ $$ {#eq-count-data-13}
 
 Positive counts are generated by a truncated count process.
 
-In this model, zero is a "hurdle" to get past before reaching
-positive counts.  The hurdle model is estimated by two separate
-equations.  It is easy to estimate.  However, the marginal effect is
-tricky to calculate, since an independent variable, if appearing in
-both equations, will have effect through both equations.
+In this example the “hurdle” is making the first visit. For those who went we estimate a truncated count model. We can estimate the two equations separately. Suppose income appears in both. To see how the expected number of visits changes with income we have to look at both equations.
 
 $$
 {{\mathrm{E}}} (y | X) = [\pi \times 0 ] + {(1-\pi) \times {{\mathrm{E}}} (y | y>0,
@@ -231,29 +195,13 @@ indicator $1(y > 0)$ models the probability of crossing the hurdle, $1 - \pi$,
 and its coefficients are $-\gamma$. Before plugging fitted probabilities into
 @eq-count-data-14, check which outcome the first step models.
 
-The difference between a hurdle model and a Heckman selection model is
-that in a Heckman model the two equations are jointly estimated and
-the outcome equation must account for selection bias.  An exclusion
-restriction -- a variable that affects selection but not the outcome
--- is strongly recommended for the selection equation.  Strictly
-speaking, under joint normality the model is identified by the
-nonlinearity of the inverse Mills ratio even without an excluded
-variable, but identification then rests entirely on functional form
-and is fragile, so an exclusion restriction is recommended in
-practice.  On the other hand, a hurdle model assumes the two processes
-are separate; there is no selection.
+Why don’t we have the same sample selection problem we had in the Heckman model? There we wanted to estimate a wage equation for everybody but observed wages only for those who worked. We could estimate the two equations jointly to account for selection. Under joint normality we could rely on the nonlinearity of the inverse Mills ratio for identification. In practice this can be very tenuous. We would like to have a variable that affects participation and is excluded from the wage equation. Here we know the number of visits for everybody. For somebody who did not go it is zero. We can estimate the two parts separately without a selection correction.
 
 ## Zero-inflated count models
 
-A zero-inflated count model also models two different processes.  One
-is a binary process: generating zero or non-zeros.  The second one is
-a count model.  Note there is a different between zero-inflated and
-hurdle model:  In hurdle model, the second process is a truncated
-count model (positive counts).  In a zero-inflated model, a zero can
-come from either the binary process, or from the count process.
+Now suppose some people never go to the park. Among those who do go, some may happen to make no visit this year. If we observe a zero, which group does the person belong to? In a zero-inflated model we can get a zero from either the binary part or the count part. In the hurdle model we used a truncated distribution in the second part so all those counts were positive.
 
-A second difference is that the estimation of zero-inflated model is a
-joint estimation of the two processes.
+Since we cannot tell which way we got a zero, we estimate the two equations jointly.
 
 $$
 y_i \sim \left\{
@@ -371,7 +319,7 @@ This is what software computes when it predicts with $x_1$ set to 1, then to 0, 
 
 ### Count Data Models
 
-In a count data model such as Poisson regression model or Negative Binomial model, we are modeling log of the expected counts:
+In Poisson and negative binomial regressions we have the following equation for the log of the expected count.
 
 $$
 \log ({{\mathrm{E}}}( y) )={\symbf{X_i' \beta
@@ -411,10 +359,10 @@ if we evaluate $\mu_x$ at predicted value.
 
 ### How to calculate marginal effects in Stata
 
-Stata's margins command is a powerful command to get the predicted value or marginal effects after an estimation command.  Check Stata's manual for more details.
+In Stata we can use margins after estimation to get predicted values or marginal effects. See the Stata manual for details.
 
 ## Summary
 
-Poisson regression models the log of the expected count. Its real strength is as a quasi-MLE: it is consistent whenever the conditional mean is right, even with overdispersion or a continuous outcome, as long as the standard errors are robust. Fixed-effects Poisson has no incidental-parameters problem, but it still needs strict exogeneity given the unit effect. Negative binomial adds gamma heterogeneity to allow overdispersion. Hurdle and zero-inflated models treat zeros as coming from a separate process. Zero-truncated models handle samples with no zeros, and there overdispersion breaks a truncated Poisson's consistency.
+We model the log of the conditional mean in Poisson regression. We can even use Poisson QMLE for a continuous nonnegative dependent variable. If we specify the mean correctly, overdispersion does not affect consistency. We use robust standard errors. With fixed effects we have no incidental parameter problem for the slopes but still need strict exogeneity given the individual effect. We can allow for overdispersion by introducing gamma heterogeneity as in the negative binomial model. If we have a separate process generating zeros we can try a hurdle or a zero-inflated model. If we only sample visitors we need a zero-truncated model. Overdispersion can now affect the consistency of the truncated Poisson estimates.
 
-In all these nonlinear models a coefficient is not a marginal effect. The effect of a regressor on the expected outcome or probability depends on where it is evaluated. The average marginal effect, averaged over the observed covariates, is the standard summary. For a dummy regressor it is the average difference in predicted outcomes between its two values.
+Suppose we have a dummy variable in the regression. For each observation we predict the outcome twice, once setting the dummy to one and once setting it to zero. We take the difference and then average over the sample. This gives us the average marginal effect. In a nonlinear model the change in the predicted count or probability depends on the other variables also. We cannot simply use the regression coefficient.

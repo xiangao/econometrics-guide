@@ -13,13 +13,13 @@ vtab <- function(x, d = 3) knitr::kable(data.frame(value = round(x, d)), col.nam
 mtab <- function(x, d = 3) knitr::kable(round(x, d))
 ```
 
-An OLS regression returns one number. If every observation has the same effect, that number is the effect. If effects differ, OLS still returns one number, and it is generally not the plain average effect. It is a weighted average, and the specification chooses the weights.
+Suppose we regress earnings on a training dummy and some control variables. We get one coefficient for training. Under the usual assumptions we estimate the effect of training if it is the same for everybody. What if the effects differ? We estimate a weighted average. The weights depend on how we specify the regression.
 
 The main point of this chapter is one sentence:
 
 > OLS gives more weight to comparisons where the regressor varies more, once the controls have been partialled out.
 
-That one rule produces the overlap weighting of a saturated cross-sectional regression and the within-variation weighting of fixed effects. The chapter derives it, evaluates the weights in each setting, and asks when they change the answer.
+We will calculate the weights in two examples. With a dummy for each stratum we get overlap weights. With fixed effects we get weights depending on the within variation. We will see when the weighting makes a difference.
 
 Two companion notes work through related applications in causal inference: [Weights in OLS in causal inference](https://xiangao.github.io/blog_book/weights-ols.html) and [OLS cannot be ATE](https://xiangao.github.io/blog_book/ols-ate.html).
 
@@ -148,7 +148,7 @@ $$w_x = \sum_{i \in x} \tilde D_i D_i = \sum_{i \in x} D_i^2 - \hat D(x) \sum_{i
 
 Nothing new has been added: it is $w_i = \tilde V_i V_i$ from @eq-weff with a binary $V$, where $D_i^2 = D_i$ makes the sum collapse. The maximum at $\hat D(x) = 1/2$ is just the fact that a binary variable has most variance when it is a coin flip.
 
-A single observation with a binary regressor has no slope of its own: forming a difference takes one treated and one control unit. The smallest unit that carries an effect here is the stratum, so what gets weighted is the stratum difference in means.
+Say we have only one observation in a stratum. How do we calculate a difference in means? We need at least one treated and one untreated person. So we weight the differences in means for the strata where we have both.
 
 A word on the labels before going further. $\hat\delta_x$ is a difference in *observed* means within a stratum. Calling the aggregate an ATT or an ATE needs the usual identification conditions: conditional exchangeability, so that treatment is as good as randomly assigned within a stratum, and overlap, so that each stratum holds both treated and control units. Saturation delivers the algebra, not the interpretation. Without those conditions the formulas below still hold exactly, but they describe weighted averages of observed contrasts rather than causal effects. The weighting is what OLS does; whether the thing being weighted is an effect is settled outside the regression.
 
@@ -247,7 +247,7 @@ The reversed-share Słoczyński approximation $(1-\rho)\,\text{ATT} + \rho\,\tex
 | @angrist-1998 | covariate stratum $x$ | stratum difference $\hat\delta_x$ | saturated controls | @eq-angrist |
 | @sloczynski-2022 | treatment status $D$ | group averages ATT, ATU | group means linear in $p$; reversed shares also need $V_1 = V_0$ | @eq-reversed |
 
-Read down the last column. The observation rule always holds and says little. Angrist's needs saturation and gives an interpretable weight. Słoczyński's needs more and gives the sharpest statement of the three: the coefficient and the ATE are the same two numbers with the weights reversed. Underneath all of them, @shinkre-hazlett-2024 show these weights are exactly the bias from fitting a constant effect when effects vary, and argue for estimators that tolerate heterogeneity rather than for diagnosing the weights after the fact.
+Look at the fourth column. We can always do the calculation for individual observations. To get Angrist’s weights we saturated the regression. For Słoczyński’s result we also assumed linearity of the group means in the propensity score and equal variances of the score in the two groups. We then use the same ATT and ATU for OLS and the ATE. We just switch the weights. @shinkre-hazlett-2024 show how the weighting accounts for the bias from imposing a constant effect and suggest allowing for heterogeneous effects in the first place.
 
 ## Fixed effects: OLS weights movers
 
@@ -368,7 +368,7 @@ The between slope reported in the first column is meaningless — and harmlessly
 
 The strip has influence in the second and third panels despite barely moving. Influence is distance from the mean of $x$, and the strip sits $\Delta\mu$ units from it; what it contributes is not its slope but its position — it anchors one end of the dashed line.
 
-A group dummy removes that channel. Demeaning subtracts each cloud's *own* mean, sliding the shifted strip back to the centre, so every panel collapses onto the first — centroids coinciding. Run OLS on that and the solid fit swings back up to the within slope. That is all fixed effects is, and why its slope matches the leftmost panel's regardless of how far the strip had been pushed.
+Now include a group dummy. We can subtract each group’s *own* mean from each variable and run OLS on the deviations. Say we add 100 to the explanatory variable for everybody in one group. We also add 100 to the mean we subtract. So we get the same within slope in all three graphs. We do the same thing for individuals in a fixed effects regression.
 
 So "the weight is how much $x$ moves" is the demeaned case only. It is exact once unit effects are removed, and false in general, because with the halves at different levels of $x$ part of the fitted line is a comparison *between* them rather than a weighting of within-unit slopes.
 
@@ -380,7 +380,7 @@ The gap is exactly a covariance. For any weights $w_i$,
 
 $$\frac{\sum_i w_i \beta_i}{\sum_i w_i} - \bar\beta = \frac{\text{Cov}_n(w_i, \beta_i)}{\bar w}$$ {#eq-weight-gap}
 
-If high-effect units carry more weight the coefficient exceeds the plain average; if they carry less it falls below; if weights and effects are unrelated the gap is zero. Nothing about the estimator is broken in any of the three cases.
+For a positive covariance we get more than the simple average since we give more weight to the larger effects. For a negative covariance we get less. If the covariance is zero we get the simple average. In each case OLS is estimating the weighted average.
 
 
 The following two designs illustrate the distinction. Both draw $N = 1000$ units, $T = 6$ periods, with $\text{sd}_i(x) \sim U(0.2, 3)$ and $y_{it} = b_i x_{it} + \alpha_i + \varepsilon_{it}$. Both share the same $x$. What differs is how the true slopes $b_i$ relate to regressor volatility:
@@ -444,15 +444,15 @@ mtab(cbind(`(A) unrelated` = compareAB2(h1, b1),
 
 In (A) the reweighted estimate agrees with the standard FE estimate — reweighting changes nothing when effects are independent of variance. In (B) the reweighted estimate falls from $1.53$ back to near $1.01$, recovering the simple average. The price is a larger standard error, because we have deliberately downweighted the most informative units.
 
-Standard errors do not reveal any of this. An estimate can be precise, and unbiased for its own weighted target, while answering a different question from the one that was asked. The issue is the estimand, not estimator failure.
+In (B) we could have a very small standard error and an unbiased estimate of the weighted average. What would this tell us about how close our estimate is to the simple average?
 
 ## Start with the estimand
 
-Before interpreting an OLS coefficient, ask which average effect is the substantive target: the average across people, the average among the treated, the average across firms, the effect where there is overlap. Then compare that target with the weights the specification implies.
+Do we want the average across firms? With individual data we may want the average for everybody, for the treated only or for people with good overlap. We can check whether the regression gives us the average we want.
 
-If the two differ, the response depends on the application. Report the weighted estimand for what it is, model the heterogeneity, or reweight toward the population of interest. Reweighting is not free — observations with little residual variation carry little information, so giving them more influence costs precision, as the reweighted fixed-effects estimate above shows.
+We can report the average that OLS estimates and explain the weighting. We can also allow the coefficient to vary or reweight the observations to estimate the average we want. Notice what we did in the fixed effects example. We gave more weight to individuals for whom the explanatory variable hardly varied. We have very little information on their slopes. This is why we got a larger standard error.
 
-The lesson is not to avoid OLS. It is to stop calling the coefficient "the average effect" without checking which average the regression built.
+We can still use OLS. When we say “the average effect” we need to say how we calculated the average.
 
 ## Summary
 

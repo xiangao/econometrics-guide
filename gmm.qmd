@@ -102,11 +102,12 @@ The mean is the first raw moment.
 
 The variance is the second centered moment.
 
-The third centered moment measures the skewness of the
-distribution.
+We divide the third centered moment by the cube
+of the standard deviation to get the skewness.
 
-The fourth centered moment measures the kurtosis of the
-distribution.  Interpreted as a measure of "fatness of tails".
+For kurtosis we use the fourth centered moment. A large deviation from
+the mean gets considerable weight when we raise it to the fourth
+power. This is why we often relate kurtosis to the “fatness of tails”.
 
 The standardized kurtosis is
 $$k=\frac{E[(Y-E(Y))^4]}{E[(Y-E(Y))^2]^2}.$$ {#eq-gmm-14}
@@ -117,28 +118,27 @@ For a $t$ distribution with $v > 4$ degrees of freedom,
 $k=3+6/(v-4) > 3$, i.e., the $t$ distribution has fatter tails
 than a normal distribution (the excess kurtosis $6/(v-4)$ shrinks toward 0 as $v$ grows).
 
-The distribution function of a random variable captures all
-information about the random variable.  If the moment generating
-function exists in a neighborhood of zero, the full set of moments
-also determines the distribution (without such a condition this can
-fail: the lognormal distribution is not determined by its moments).
+Suppose we know the distribution function. We can calculate all the
+moments that exist. Can we go the other way? If the moment generating
+function exists in a neighborhood of zero, the answer is yes,
+provided we know all the moments. For the lognormal distribution
+we can find another distribution with exactly the same moments.
 
-This matters directly for GMM: GMM only ever matches a finite set of
-moment conditions, and if the underlying distribution is not uniquely
-pinned down by its (even infinite) sequence of moments, then no amount
-of moment-matching -- however many moment conditions we add -- can
-recover the full data-generating distribution. This is precisely the
-sense in which GMM asks for less than MLE: MLE assumes we know the
-full distributional family and estimates its parameters (recovering
-the whole distribution when correctly specified), while GMM only
-requires correctly specified moment conditions and only ever identifies
-the parameters entering those moments, not the full distribution. When
-the distributional assumption behind MLE is correct, MLE is efficient
-and gives you more (the whole distribution); when it is not, GMM's
-weaker requirements make it more robust.
+In a regression we may only be interested in the
+slope. Suppose we have one endogenous regressor
+and one valid instrument correlated with it. As we
+saw above, we can estimate the slope without
+specifying the distribution of the error. In GMM
+we specify a finite number of moment conditions.
+We have to check that they hold and that they
+identify the parameters we want to estimate. Even
+adding all the power moments in the lognormal example
+would leave us with more than one distribution.
 
-This distinction underlies the relative strengths and weaknesses
-of ML and GMM.
+For ML we specify a family of distributions. If we specify it
+correctly, under the usual regularity conditions we get an
+efficient estimator and can estimate the whole distribution. If we
+get it wrong we may still have valid moment conditions for GMM.
 
 ## GMM
 
@@ -281,12 +281,7 @@ summary(ols)
 
 ### Overidentification, the weighting matrix, and the $J$ test
 
-The example above cannot show what GMM adds, because it is just-identified.  One
-instrument for one endogenous regressor leaves nothing for the weighting matrix to
-do and no overidentifying restriction to test. We add a second instrument.
-For an efficiency gain, the change in weights must also change how the
-estimator combines the moments to first order. In this example we make the
-error variance depend on just one of the two instruments.
+With one instrument for one endogenous regressor we could set the sample moment equal to zero. What weight we gave it made no difference. Nor could we test an overidentifying restriction. Let’s add a second instrument and let the error variance depend on the first one only. To gain in efficiency we need the change in weights to change the combination of the two moments to first order.
 
 The design keeps $y = x + z + u$ with $z$ omitted from the regression, so the
 composite error is $z+u$ and $x$ is endogenous through its correlation with $z$.
@@ -482,6 +477,6 @@ definition.
 
 ## Summary
 
-The method of moments matches sample moments to population restrictions. GMM minimizes a weighted quadratic form in the sample moments. With valid moments, full rank and nonsingular moment covariance, weighting by the inverse covariance attains the efficiency bound for those moments. Under iid sampling, conditional homoskedasticity guarantees that 2SLS attains it too. Some heteroskedastic designs give the same result. GMM allows us to leave the rest of the distribution unspecified.
+In the method of moments we equate sample moments to their population counterparts. If we have more equations than unknowns we may have no solution. In GMM we minimize a weighted quadratic form in the sample moments. With valid moments, full rank and a nonsingular covariance matrix, its inverse gives us the efficient weighting matrix for these moments. With iid observations and conditional homoskedasticity, 2SLS is already efficient for the IV moments. We saw that we can get the same result with heteroskedasticity. We did not have to specify the rest of the distribution.
 
 In the just-identified example, GMM and 2SLS coincide and the weighting does not matter. With two instruments and heteroskedastic errors, two-step GMM gives 0.989 against a true 1, with a slightly smaller standard error than robust 2SLS. The $J$ test then has content. It is 1.65 ($p = 0.20$) with valid instruments and 143 when one instrument is made invalid. It cannot say which instrument is at fault, and it has no power when all instruments share the same violation.

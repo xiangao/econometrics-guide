@@ -35,9 +35,7 @@ hold),
 $$ {\symbf{y'y-n\bar y^2=(\hat\beta'X'X\hat\beta-n\bar y^2) +\hat u'\hat u }}$$ {#eq-ols-8}
 
 
-We decompose the total sum of squares into two parts:  sum of
-squares due to error (noise), and sum of squares explained by the
-linear regression.
+On the left we have the total sum of squares. On the right the first term is the sum of squares explained by the regression and the second is the residual sum of squares.
 
 The $R^2$ is defined by
 $$R^2=1-\frac{SSR}{SST}$$ {#eq-ols-9}
@@ -56,7 +54,7 @@ account of the addition of any new regressors:
 $$\bar R^2=1-\frac{SSR/(n-k)}{SST/(n-1)}$$ {#eq-ols-10}
 
 ## Example
-Let's look at an example of OLS of car's mpg on disp, hp and wt.
+Let’s regress miles per gallon (mpg) on engine displacement (disp), horsepower (hp) and weight (wt) for the cars in mtcars.
 ```{r}
 lm1 <- lm(mpg~disp+hp+wt, data=mtcars)
 summary(lm1)
@@ -170,12 +168,7 @@ for some $\beta$ — the BLP recovers the CEF exactly.  The linear
 model is correctly specified and OLS estimates the true conditional
 expectation.
 
-When the CEF is nonlinear, the BLP still provides the minimum mean
-squared error linear approximation to it.  The OLS coefficient
-retains a well-defined interpretation: it is the slope of the best
-linear predictor, even if the world is nonlinear.  This is why OLS
-remains useful in settings where the true CEF is unknown and
-possibly complicated.
+Suppose the mean mpg is a nonlinear function of weight. We can still ask which straight line comes closest to this function in the mean squared error sense. If we regress mpg on weight and a constant, we estimate the intercept and slope of this line. We don’t have to know the functional form of the CEF to estimate the BLP.
 
 ### From Population to Sample
 
@@ -233,8 +226,7 @@ Individual outcomes vary around that mean. With full column rank, @eq-ols-18
 gives the exact condition for conditional unbiasedness: $X'E[u \mid X]=0$
 almost surely. Strict exogeneity in @eq-ols-19 is sufficient.
 
-In a time series, the design includes future rows. To see why this matters,
-consider the autoregression
+In a time series we also condition on the regressors in subsequent periods. Let’s take a simple autoregression
 
 $$ y_t = \beta_1 + \beta_2 y_{t-1} + u_t, \quad u_t \sim {{\mathrm{IID}}} (0, \sigma^2). $$ {#eq-ols-20}
 
@@ -261,10 +253,7 @@ $$
 {{\mathrm{E}}} (u_t|X_t)=0,
 $$ {#eq-ols-22}
 
-This condition is much weaker since it only assumes that the mean of current error term does not depend on the current predictors.  Even a model with lagged dependent variable can easily satisfy this condition.  This condition is called **contemporaneous exogeneity**.  It is the weakest of the
-three conditional-mean conditions worth keeping apart.  It is sufficient for
-consistency but not necessary: what consistency actually requires is the moment
-condition at the foot of the list below.
+Here we condition only on the current regressors. We call this **contemporaneous exogeneity**. In our example the regressor is last period’s dependent variable. The mean of the current error given this variable is zero even though strict exogeneity fails. Of the three conditional mean assumptions below, this is the weakest. With the usual rank and convergence conditions it suffices for consistency. We can get by with the last moment condition on the list.
 
 - **Strict exogeneity**, $E[u_t \mid X_1, \dots, X_n]=0$: the error in every
   period has conditional mean zero given the full design. This suffices for
@@ -301,10 +290,10 @@ so predeterminedness delivers contemporaneous exogeneity but not conversely.  In
 the time series example, then, the OLS estimator is biased, but can still be
 consistent, if we are willing to assume no contemporaneous correlation.
 
-Note: general linear hypothesis testing, the Chow test for structural change, and heteroskedasticity- and autocorrelation-consistent (HAC) standard errors (White, Newey-West) are all standard OLS extensions, but are covered in the [Maximum Likelihood chapter](mle.qmd) alongside this guide's other estimation-inference material rather than repeated here.
+We discuss the general linear hypothesis and the Chow test for structural change in the [Maximum Likelihood chapter](mle.qmd). There we also discuss White’s heteroskedasticity-consistent standard errors and the heteroskedasticity and autocorrelation consistent (HAC) standard errors of Newey and West.
 
 ## Summary
 
 OLS chooses the coefficients that minimize the sum of squared residuals, which gives the normal equations and the estimator $(X'X)^{-1}X'y$. Geometrically it projects $y$ onto the column space of $X$. The fitted values are the projection and the residuals are orthogonal to it. In the population, OLS estimates the best linear predictor, the best linear approximation to the conditional expectation function. So its coefficients keep a clear meaning even when the true conditional mean is nonlinear.
 
-The properties depend on what we assume about the error. Strict exogeneity, a zero mean of the error given every regressor in every period, makes OLS unbiased. A lagged dependent variable breaks it. Consistency needs much less, only zero correlation between the regressors and the current error, plus a rank condition and a law of large numbers. So OLS can be biased in a dynamic model and still consistent.
+In the two-period example we used the first observation’s dependent variable as a regressor in the second observation. For unbiasedness it suffices that the error have mean zero given all the regressors in all periods. This fails in our example. For consistency we only need the population means of the products of the current regressors and the error to be zero, a rank condition and a law of large numbers. So we can have bias in a finite sample and still have consistency.

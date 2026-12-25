@@ -300,14 +300,14 @@ window.Quarto = {
 <span class="header-section-number">1.1</span> Fitness of OLS</h2>
 <p>We can see <span class="math inline">\(y\)</span> vector as the part explained by the regression and the unexplained (residual) part, <span id="eq-ols-6"><span class="math display">\[ {\symbf{y=\hat y+\hat u=X\hat\beta+\hat u}} \tag{1.6}\]</span></span> where <span class="math inline">\(\hat u\)</span> is the OLS residual. Because the residual is orthogonal to the fitted values, <span class="math inline">\({\symbf{\hat y' \hat u=0}}\)</span>, so the cross term drops: <span id="eq-ols-7"><span class="math display">\[{\symbf{y'y=(\hat y+\hat u)'(\hat y +\hat u)=\hat y' \hat y +\hat u'\hat u=\hat\beta'X'X\hat\beta +\hat u'\hat u }} \tag{1.7}\]</span></span></p>
 <p>Subtracting <span class="math inline">\(n\bar y^2\)</span> (<span class="math inline">\(\bar y\)</span> is the sample mean) from both sides, <strong>and assuming the regression includes an intercept</strong> (so that <span class="math inline">\(\bar{\hat y}=\bar y\)</span> and the residuals sum to zero, which is what makes this centered decomposition and the <span class="math inline">\(R^2\)</span> interpretation below hold), <span id="eq-ols-8"><span class="math display">\[ {\symbf{y'y-n\bar y^2=(\hat\beta'X'X\hat\beta-n\bar y^2) +\hat u'\hat u }} \tag{1.8}\]</span></span></p>
-<p>We decompose the total sum of squares into two parts: sum of squares due to error (noise), and sum of squares explained by the linear regression.</p>
+<p>On the left we have the total sum of squares. On the right the first term is the sum of squares explained by the regression and the second is the residual sum of squares.</p>
 <p>The <span class="math inline">\(R^2\)</span> is defined by <span id="eq-ols-9"><span class="math display">\[R^2=1-\frac{SSR}{SST} \tag{1.9}\]</span></span></p>
 <p><span class="math inline">\(SST\)</span> is the total (centered) sum of squares of <span class="math inline">\(y\)</span>, <span class="math inline">\({\symbf{y'y-n\bar y^2 = \sum_t (y_t-\bar y)^2}}\)</span>.</p>
 <p><span class="math inline">\(R^2\)</span> is simply the proportion of the variation of <span class="math inline">\(Y\)</span> that can be attributed to the variation of <span class="math inline">\(X\)</span>. <span class="math inline">\(R^2\)</span>, however, will never decrease with the addition of any variable to the set of regressors. <span class="math inline">\(R^2\)</span> stays exactly the same only in the knife-edge case that the added variable is orthogonal to the current residuals; in practice it always rises a little, even for an irrelevant variable. The adjusted <span class="math inline">\(R^2\)</span>, however, takes account of the addition of any new regressors:</p>
 <p><span id="eq-ols-10"><span class="math display">\[\bar R^2=1-\frac{SSR/(n-k)}{SST/(n-1)} \tag{1.10}\]</span></span></p>
 </section><section id="example" class="level2" data-number="1.2"><h2 data-number="1.2" class="anchored" data-anchor-id="example">
 <span class="header-section-number">1.2</span> Example</h2>
-<p>Let’s look at an example of OLS of car’s mpg on disp, hp and wt.</p>
+<p>Let’s regress miles per gallon (mpg) on engine displacement (disp), horsepower (hp) and weight (wt) for the cars in mtcars.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">lm1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">mpg</span><span class="op">~</span><span class="va">disp</span><span class="op">+</span><span class="va">hp</span><span class="op">+</span><span class="va">wt</span>, data<span class="op">=</span><span class="va">mtcars</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">lm1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -374,7 +374,7 @@ F-statistic: 44.57 on 3 and 28 DF,  p-value: 8.65e-11</code></pre>
 = \bigl(E[XX']\bigr)^{-1}\, E\bigl[X\, E[Y \mid X]\bigr], \tag{1.23}\]</span></span></p>
 <p>where the second equality uses the law of iterated expectations. The BLP coefficient depends on <span class="math inline">\(Y\)</span> only through the CEF. OLS is fitting a linear function to the CEF, not directly to <span class="math inline">\(Y\)</span>.</p>
 <p>When the CEF is linear in <span class="math inline">\(X\)</span> — that is, <span class="math inline">\(E[Y \mid X] = X'\beta\)</span> for some <span class="math inline">\(\beta\)</span> — the BLP recovers the CEF exactly. The linear model is correctly specified and OLS estimates the true conditional expectation.</p>
-<p>When the CEF is nonlinear, the BLP still provides the minimum mean squared error linear approximation to it. The OLS coefficient retains a well-defined interpretation: it is the slope of the best linear predictor, even if the world is nonlinear. This is why OLS remains useful in settings where the true CEF is unknown and possibly complicated.</p>
+<p>Suppose the mean mpg is a nonlinear function of weight. We can still ask which straight line comes closest to this function in the mean squared error sense. If we regress mpg on weight and a constant, we estimate the intercept and slope of this line. We don’t have to know the functional form of the CEF to estimate the BLP.</p>
 </section><section id="from-population-to-sample" class="level3" data-number="1.4.4"><h3 data-number="1.4.4" class="anchored" data-anchor-id="from-population-to-sample">
 <span class="header-section-number">1.4.4</span> From Population to Sample</h3>
 <p>The population formulas become sample formulas when we replace expectations with sample averages. For a sample of <span class="math inline">\(n\)</span> observations, <span id="eq-pop-sample-xx"><span class="math display">\[E[XX'] \approx \frac{1}{n} \sum_{i=1}^n X_i X_i'
@@ -406,7 +406,7 @@ F-statistic: 44.57 on 3 and 28 DF,  p-value: 8.65e-11</code></pre>
 {{\mathrm{E}}} {\symbf{(u|X)=0,
 }} \tag{1.31}\]</span></span></p>
 <p>Given the design, the conditional mean of the outcome is <span class="math inline">\(E[y \mid X] = X\beta\)</span>. Individual outcomes vary around that mean. With full column rank, <a href="#eq-ols-18" class="quarto-xref">Equation&nbsp;<span>1.30</span></a> gives the exact condition for conditional unbiasedness: <span class="math inline">\(X'E[u \mid X]=0\)</span> almost surely. Strict exogeneity in <a href="#eq-ols-19" class="quarto-xref">Equation&nbsp;<span>1.31</span></a> is sufficient.</p>
-<p>In a time series, the design includes future rows. To see why this matters, consider the autoregression</p>
+<p>In a time series we also condition on the regressors in subsequent periods. Let’s take a simple autoregression</p>
 <p><span id="eq-ols-20"><span class="math display">\[ y_t = \beta_1 + \beta_2 y_{t-1} + u_t, \quad u_t \sim {{\mathrm{IID}}} (0, \sigma^2).  \tag{1.32}\]</span></span></p>
 <p>The current shock enters <span class="math inline">\(y_t\)</span>, which becomes the regressor in the next row. We can calculate the bias in a two-period example. Set <span class="math inline">\(y_0=0\)</span> and both true coefficients to zero. Let the two shocks independently take values <span class="math inline">\(-1\)</span> and <span class="math inline">\(1\)</span> with equal probability. Fitting an intercept and slope to the two observations gives <span class="math inline">\(\hat\beta_2=(y_2-y_1)/y_1\)</span>. The slope is zero when the shocks agree and <span class="math inline">\(-2\)</span> when they differ. Each event has probability one half, so the expected slope is <span class="math inline">\(-1\)</span> even though the true slope is zero.</p>
 <p>There is a weaker condition – weaker than the strict exogeneity above, and in fact the weakest of the conditions in this chapter: <span id="eq-ols-21"><span class="math display">\[
@@ -418,7 +418,7 @@ F-statistic: 44.57 on 3 and 28 DF,  p-value: 8.65e-11</code></pre>
 <p>Consistency does not need strict exogeneity. A much weaker condition suffices: <span id="eq-ols-22"><span class="math display">\[
 {{\mathrm{E}}} (u_t|X_t)=0,
 \tag{1.34}\]</span></span></p>
-<p>This condition is much weaker since it only assumes that the mean of current error term does not depend on the current predictors. Even a model with lagged dependent variable can easily satisfy this condition. This condition is called <strong>contemporaneous exogeneity</strong>. It is the weakest of the three conditional-mean conditions worth keeping apart. It is sufficient for consistency but not necessary: what consistency actually requires is the moment condition at the foot of the list below.</p>
+<p>Here we condition only on the current regressors. We call this <strong>contemporaneous exogeneity</strong>. In our example the regressor is last period’s dependent variable. The mean of the current error given this variable is zero even though strict exogeneity fails. Of the three conditional mean assumptions below, this is the weakest. With the usual rank and convergence conditions it suffices for consistency. We can get by with the last moment condition on the list.</p>
 <ul>
 <li>
 <strong>Strict exogeneity</strong>, <span class="math inline">\(E[u_t \mid X_1, \dots, X_n]=0\)</span>: the error in every period has conditional mean zero given the full design. This suffices for conditional unbiasedness.</li>
@@ -432,11 +432,11 @@ F-statistic: 44.57 on 3 and 28 DF,  p-value: 8.65e-11</code></pre>
 <p>Each condition implies the next, because conditioning on a larger information set is a more restrictive requirement, not a less restrictive one. The ladder needs the information sets to be nested, which is why <span class="math inline">\(\mathcal F_t\)</span> is defined above as regressor history: <span class="math inline">\(\sigma(X_t) \subseteq \sigma(X_1,\dots,X_t) \subseteq \sigma(X_1,\dots,X_n)\)</span>. Widen <span class="math inline">\(\mathcal F_t\)</span> to include past errors or other series and strict exogeneity no longer implies predeterminedness, because then neither information set contains the other. By the law of iterated expectations, <span id="eq-ols-23"><span class="math display">\[
 E[u_t \mid X_t] = E \bigl[ E[u_t \mid \mathcal F_t] \;\big|\; X_t \bigr] = 0,
 \tag{1.35}\]</span></span> so predeterminedness delivers contemporaneous exogeneity but not conversely. In the time series example, then, the OLS estimator is biased, but can still be consistent, if we are willing to assume no contemporaneous correlation.</p>
-<p>Note: general linear hypothesis testing, the Chow test for structural change, and heteroskedasticity- and autocorrelation-consistent (HAC) standard errors (White, Newey-West) are all standard OLS extensions, but are covered in the <a href="./mle.html">Maximum Likelihood chapter</a> alongside this guide’s other estimation-inference material rather than repeated here.</p>
+<p>We discuss the general linear hypothesis and the Chow test for structural change in the <a href="./mle.html">Maximum Likelihood chapter</a>. There we also discuss White’s heteroskedasticity-consistent standard errors and the heteroskedasticity and autocorrelation consistent (HAC) standard errors of Newey and West.</p>
 </section></section><section id="summary" class="level2" data-number="1.6"><h2 data-number="1.6" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">1.6</span> Summary</h2>
 <p>OLS chooses the coefficients that minimize the sum of squared residuals, which gives the normal equations and the estimator <span class="math inline">\((X'X)^{-1}X'y\)</span>. Geometrically it projects <span class="math inline">\(y\)</span> onto the column space of <span class="math inline">\(X\)</span>. The fitted values are the projection and the residuals are orthogonal to it. In the population, OLS estimates the best linear predictor, the best linear approximation to the conditional expectation function. So its coefficients keep a clear meaning even when the true conditional mean is nonlinear.</p>
-<p>The properties depend on what we assume about the error. Strict exogeneity, a zero mean of the error given every regressor in every period, makes OLS unbiased. A lagged dependent variable breaks it. Consistency needs much less, only zero correlation between the regressors and the current error, plus a rank condition and a law of large numbers. So OLS can be biased in a dynamic model and still consistent.</p>
+<p>In the two-period example we used the first observation’s dependent variable as a regressor in the second observation. For unbiasedness it suffices that the error have mean zero given all the regressors in all periods. This fails in our example. For consistency we only need the population means of the products of the current regressors and the error to be zero, a rank condition and a law of large numbers. So we can have bias in a finite sample and still have consistency.</p>
 
 
 <!-- -->
@@ -939,279 +939,268 @@ E[u_t \mid X_t] = E \bigl[ E[u_t \mid \mathcal F_t] \;\big|\; X_t \bigr] = 0,
 <span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>$$ {\symbf{y'y-n\bar y^2=(\hat\beta'X'X\hat\beta-n\bar y^2) +\hat u'\hat u }}$$ {#eq-ols-8}</span>
 <span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>We decompose the total sum of squares into two parts:  sum of</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>squares due to error (noise), and sum of squares explained by the</span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>linear regression.</span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>The $R^2$ is defined by</span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>$$R^2=1-\frac{SSR}{SST}$$ {#eq-ols-9}</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>On the left we have the total sum of squares. On the right the first term is the sum of squares explained by the regression and the second is the residual sum of squares.</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>The $R^2$ is defined by</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>$$R^2=1-\frac{SSR}{SST}$$ {#eq-ols-9}</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>$SST$ is the total (centered) sum of squares of $y$, ${\symbf{y'y-n\bar y^2 = \sum_t (y_t-\bar y)^2}}$.</span>
 <span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>$SST$ is the total (centered) sum of squares of $y$, ${\symbf{y'y-n\bar y^2 = \sum_t (y_t-\bar y)^2}}$.</span>
-<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>$R^2$ is simply the proportion of the variation of $Y$ that can be</span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>attributed to the variation of $X$.  $R^2$, however, will never</span>
-<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>decrease with the addition of any variable to the set of</span>
-<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>regressors.  $R^2$ stays exactly the same only in the knife-edge case</span>
-<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>that the added variable is orthogonal to the current residuals; in</span>
-<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>practice it always rises a little, even for an irrelevant variable.</span>
-<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>The adjusted $R^2$, however, takes</span>
-<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>account of the addition of any new regressors:</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>$R^2$ is simply the proportion of the variation of $Y$ that can be</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>attributed to the variation of $X$.  $R^2$, however, will never</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>decrease with the addition of any variable to the set of</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>regressors.  $R^2$ stays exactly the same only in the knife-edge case</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>that the added variable is orthogonal to the current residuals; in</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>practice it always rises a little, even for an irrelevant variable.</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>The adjusted $R^2$, however, takes</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>account of the addition of any new regressors:</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>$$\bar R^2=1-\frac{SSR/(n-k)}{SST/(n-1)}$$ {#eq-ols-10}</span>
 <span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>$$\bar R^2=1-\frac{SSR/(n-k)}{SST/(n-1)}$$ {#eq-ols-10}</span>
-<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Example</span></span>
-<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>Let's look at an example of OLS of car's mpg on disp, hp and wt.</span>
-<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>lm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg<span class="sc">~</span>disp<span class="sc">+</span>hp<span class="sc">+</span>wt, <span class="at">data=</span>mtcars)</span>
-<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lm1)</span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Example</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>Let’s regress miles per gallon (mpg) on engine displacement (disp), horsepower (hp) and weight (wt) for the cars in mtcars.</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>lm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg<span class="sc">~</span>disp<span class="sc">+</span>hp<span class="sc">+</span>wt, <span class="at">data=</span>mtcars)</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lm1)</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Geometry of Least Squares</span></span>
 <span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Geometry of Least Squares</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="al">![](ols.png)</span>{fig-alt="A parallelogram drawn in perspective represents the plane spanned by the two regressors. Arrows labelled x-one and x-two point outward from a common origin inside the plane. The vector y rises above the plane, the vector y-hat lies within it, and a short segment labelled u joins y-hat up to y, meeting the plane at a right angle."}</span>
 <span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a><span class="al">![](ols.png)</span>{fig-alt="A parallelogram drawn in perspective represents the plane spanned by the two regressors. Arrows labelled x-one and x-two point outward from a common origin inside the plane. The vector y rises above the plane, the vector y-hat lies within it, and a short segment labelled u joins y-hat up to y, meeting the plane at a right angle."}</span>
-<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>For simplicity, let's assume there are two explanatory</span>
-<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>variables $x_1$ and $x_2$. $x_1$ and $x_2$ form a plane.  What OLS</span>
-<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>does is to project $y$ onto this plane.</span>
-<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>In mathematical terms, all linear combinations of these two</span>
-<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>vectors define a two-dimensional subspace of Euclidean space ${{\symbf{E}}}^n$.  This is called the column space of ${\symbf{X}}$.  The least-square</span>
-<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>principle is to choose $\beta$ to make $\hat y$, which belongs to the</span>
-<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>subspace of ${\symbf{X}}$, as close as possible to $y$.</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>For simplicity, let's assume there are two explanatory</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>variables $x_1$ and $x_2$. $x_1$ and $x_2$ form a plane.  What OLS</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>does is to project $y$ onto this plane.</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>In mathematical terms, all linear combinations of these two</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>vectors define a two-dimensional subspace of Euclidean space ${{\symbf{E}}}^n$.  This is called the column space of ${\symbf{X}}$.  The least-square</span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>principle is to choose $\beta$ to make $\hat y$, which belongs to the</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>subspace of ${\symbf{X}}$, as close as possible to $y$.</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>When we estimate a linear regression model, we map the $y$ into a vector of fitted values ${\symbf{X \hat \beta}}$ and a vector of residuals ${\symbf{\hat u =y-X \hat \beta}}$.  Geometrically, these are examples of orthogonal projections.  A projection is a mapping that takes each point of ${{\symbf{E}}}^n$ into a point in a subspace of ${{\symbf{E}}}^n$.  An orthogonal projection maps any point into the point of the subspace that is closest to it.</span>
 <span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>When we estimate a linear regression model, we map the $y$ into a vector of fitted values ${\symbf{X \hat \beta}}$ and a vector of residuals ${\symbf{\hat u =y-X \hat \beta}}$.  Geometrically, these are examples of orthogonal projections.  A projection is a mapping that takes each point of ${{\symbf{E}}}^n$ into a point in a subspace of ${{\symbf{E}}}^n$.  An orthogonal projection maps any point into the point of the subspace that is closest to it.</span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>An orthogonal projection  can be performed by premultiplying the vector to be projected by a projection matrix.  In the case of OLS, the two projection matrices that yield the vector of fitted values and the vector of residuals, are $${\symbf{P_X = X(X'X)^{-1}X' }}$$ {#eq-ols-11} $${\symbf{M_X = I-P_X = I- X(X'X)^{-1}X'}}$$ {#eq-ols-12}</span>
 <span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>An orthogonal projection  can be performed by premultiplying the vector to be projected by a projection matrix.  In the case of OLS, the two projection matrices that yield the vector of fitted values and the vector of residuals, are $${\symbf{P_X = X(X'X)^{-1}X' }}$$ {#eq-ols-11} $${\symbf{M_X = I-P_X = I- X(X'X)^{-1}X'}}$$ {#eq-ols-12}</span>
-<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>From this, we see that the effects of two projection matrices.</span>
-<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>$${\symbf{P_X y  =  X \hat \beta =\hat y  }}$$ {#eq-ols-13}</span>
-<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>$${\symbf{M_X y  =  (I-P_X)y = y- P_X y = y-X \hat \beta =\hat u }}$$ {#eq-ols-14}</span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>From this, we see that the effects of two projection matrices.</span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>$${\symbf{P_X y  =  X \hat \beta =\hat y  }}$$ {#eq-ols-13}</span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>$${\symbf{M_X y  =  (I-P_X)y = y- P_X y = y-X \hat \beta =\hat u }}$$ {#eq-ols-14}</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>That is, ${\symbf{P_X y}}$ projects ${\symbf{y}}$ onto ${\symbf{X}}$ and makes it ${\symbf{\hat y}}$; ${\symbf{M_X y}}$ makes it ${\symbf{\hat u}}$.</span>
 <span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>That is, ${\symbf{P_X y}}$ projects ${\symbf{y}}$ onto ${\symbf{X}}$ and makes it ${\symbf{\hat y}}$; ${\symbf{M_X y}}$ makes it ${\symbf{\hat u}}$.</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>In the picture, that corresponds to the fact that the projection of ${\symbf{y}}$ onto the plane of ${\symbf{X}}$ creates two parts:  ${\symbf{\hat y}}$ and ${\symbf{\hat u}}$.</span>
 <span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>In the picture, that corresponds to the fact that the projection of ${\symbf{y}}$ onto the plane of ${\symbf{X}}$ creates two parts:  ${\symbf{\hat y}}$ and ${\symbf{\hat u}}$.</span>
-<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a><span class="fu">## OLS as Conditional Expectation</span></span>
 <span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a><span class="fu">## OLS as Conditional Expectation</span></span>
-<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>The derivation above shows how to compute ${\symbf{\hat\beta}}$ from a</span>
-<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>sample.  We now ask a different question: what does OLS estimate at</span>
-<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>the population level?</span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>The derivation above shows how to compute ${\symbf{\hat\beta}}$ from a</span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>sample.  We now ask a different question: what does OLS estimate at</span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>the population level?</span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a><span class="fu">### The Conditional Expectation Function</span></span>
 <span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a><span class="fu">### The Conditional Expectation Function</span></span>
-<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>For a random pair $(Y, X)$, the conditional expectation function</span>
-<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>(CEF) is $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$, a function of $X$ alone.  Any random</span>
-<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>variable $Y$ can be decomposed as</span>
-<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>$$Y = E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> + \varepsilon, \qquad E<span class="co">[</span><span class="ot">\varepsilon \mid X</span><span class="co">]</span> = 0.$$ {#eq-cef-decomp}</span>
-<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>This is not an assumption; it is a definition.  The residual</span>
-<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>$\varepsilon = Y - E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$ is mean-independent of $X$ by the</span>
-<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>construction of conditional expectation.</span>
-<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>The CEF has an optimality property: among all functions $g(X)$,</span>
-<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a>$E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$ minimizes the mean squared prediction error,</span>
-<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> = \arg\min_{g}\; E\bigl<span class="co">[</span><span class="ot">(Y - g(X))^2\bigr</span><span class="co">]</span>.$$ {#eq-cef-mmse}</span>
-<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>That is, if we could use any function of $X$ to predict $Y$, the</span>
-<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>CEF would be the best predictor in the mean squared error sense.</span>
-<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>The proof follows from the decomposition above: for any $g$,</span>
-<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>$$E\bigl<span class="co">[</span><span class="ot">(Y-g(X))^2\bigr</span><span class="co">]</span></span>
-<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>= E\bigl<span class="co">[</span><span class="ot">(Y - E[Y\mid X])^2\bigr</span><span class="co">]</span></span>
-<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span>E\bigl<span class="co">[</span><span class="ot">(E[Y\mid X] - g(X))^2\bigr</span><span class="co">]</span></span>
-<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span>2\,E\bigl<span class="co">[</span><span class="ot">\varepsilon\,(E[Y\mid X]-g(X))\bigr</span><span class="co">]</span>.$$ {#eq-cef-proof-expand}</span>
-<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>The cross term vanishes by iterated expectations: $E<span class="co">[</span><span class="ot">Y\mid X</span><span class="co">]</span>-g(X)$</span>
-<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>is a function of $X$, so</span>
-<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>$E\bigl<span class="co">[</span><span class="ot">\varepsilon\,(E[Y\mid X]-g(X))\bigr</span><span class="co">]</span></span>
-<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>= E\bigl<span class="co">[</span><span class="ot">E[\varepsilon\mid X]\,(E[Y\mid X]-g(X))\bigr</span><span class="co">]</span> = 0$.</span>
-<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>The first term does not depend on $g$, and the second is</span>
-<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>nonnegative and equals zero when $g = E<span class="co">[</span><span class="ot">Y\mid X</span><span class="co">]</span>$.</span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>For a random pair $(Y, X)$, the conditional expectation function</span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>(CEF) is $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$, a function of $X$ alone.  Any random</span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>variable $Y$ can be decomposed as</span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>$$Y = E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> + \varepsilon, \qquad E<span class="co">[</span><span class="ot">\varepsilon \mid X</span><span class="co">]</span> = 0.$$ {#eq-cef-decomp}</span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>This is not an assumption; it is a definition.  The residual</span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>$\varepsilon = Y - E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$ is mean-independent of $X$ by the</span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>construction of conditional expectation.</span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>The CEF has an optimality property: among all functions $g(X)$,</span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a>$E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$ minimizes the mean squared prediction error,</span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> = \arg\min_{g}\; E\bigl<span class="co">[</span><span class="ot">(Y - g(X))^2\bigr</span><span class="co">]</span>.$$ {#eq-cef-mmse}</span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>That is, if we could use any function of $X$ to predict $Y$, the</span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>CEF would be the best predictor in the mean squared error sense.</span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>The proof follows from the decomposition above: for any $g$,</span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>$$E\bigl<span class="co">[</span><span class="ot">(Y-g(X))^2\bigr</span><span class="co">]</span></span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>= E\bigl<span class="co">[</span><span class="ot">(Y - E[Y\mid X])^2\bigr</span><span class="co">]</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span>E\bigl<span class="co">[</span><span class="ot">(E[Y\mid X] - g(X))^2\bigr</span><span class="co">]</span></span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span>2\,E\bigl<span class="co">[</span><span class="ot">\varepsilon\,(E[Y\mid X]-g(X))\bigr</span><span class="co">]</span>.$$ {#eq-cef-proof-expand}</span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>The cross term vanishes by iterated expectations: $E<span class="co">[</span><span class="ot">Y\mid X</span><span class="co">]</span>-g(X)$</span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>is a function of $X$, so</span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>$E\bigl<span class="co">[</span><span class="ot">\varepsilon\,(E[Y\mid X]-g(X))\bigr</span><span class="co">]</span></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>= E\bigl<span class="co">[</span><span class="ot">E[\varepsilon\mid X]\,(E[Y\mid X]-g(X))\bigr</span><span class="co">]</span> = 0$.</span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>The first term does not depend on $g$, and the second is</span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>nonnegative and equals zero when $g = E<span class="co">[</span><span class="ot">Y\mid X</span><span class="co">]</span>$.</span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a><span class="fu">### The Best Linear Predictor</span></span>
 <span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a><span class="fu">### The Best Linear Predictor</span></span>
-<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>In practice we rarely know the CEF, and we often restrict attention</span>
-<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>to linear predictors.  The best linear predictor (BLP) of $Y$ given</span>
-<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>$X$ is the coefficient vector $\beta$ that solves</span>
-<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>$$\beta = \arg\min_{b}\; E\bigl<span class="co">[</span><span class="ot">(Y - X'b)^2\bigr</span><span class="co">]</span>.$$ {#eq-blp-def}</span>
-<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>Taking the first-order condition,</span>
-<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>$$\frac{\partial}{\partial b}\, E\bigl<span class="co">[</span><span class="ot">(Y - X'b)^2\bigr</span><span class="co">]</span></span>
-<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>= -2\, E\bigl<span class="co">[</span><span class="ot">X(Y - X'b)\bigr</span><span class="co">]</span> = 0,$$ {#eq-blp-foc}</span>
-<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>which gives the population normal equation</span>
-<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\,\beta = E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span>.$$ {#eq-blp-normal}</span>
-<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>If $E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>$ is nonsingular, the BLP coefficient is</span>
-<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>$$\beta = \bigl(E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\bigr)^{-1}\, E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span>.$$ {#eq-blp-coef}</span>
-<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>This is the population analog of the sample formula</span>
-<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>${\symbf{\hat\beta = (X'X)^{-1}X'y}}$.  The population version</span>
-<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>replaces sample cross-products with their expectations.</span>
-<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>The first-order condition can equivalently be written as the</span>
-<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a>population orthogonality condition:</span>
-<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a>$$E\bigl<span class="co">[</span><span class="ot">X(Y - X'\beta)\bigr</span><span class="co">]</span> = 0.$$ {#eq-blp-orth}</span>
-<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>This says that the linear prediction error $Y - X'\beta$ is</span>
-<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a>uncorrelated with every component of $X$.  It is the population</span>
-<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a>version of the sample condition ${\symbf{X'\hat u = 0}}$ that we</span>
-<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a>derived from the matrix normal equations.</span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>In practice we rarely know the CEF, and we often restrict attention</span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>to linear predictors.  The best linear predictor (BLP) of $Y$ given</span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>$X$ is the coefficient vector $\beta$ that solves</span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>$$\beta = \arg\min_{b}\; E\bigl<span class="co">[</span><span class="ot">(Y - X'b)^2\bigr</span><span class="co">]</span>.$$ {#eq-blp-def}</span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>Taking the first-order condition,</span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>$$\frac{\partial}{\partial b}\, E\bigl<span class="co">[</span><span class="ot">(Y - X'b)^2\bigr</span><span class="co">]</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>= -2\, E\bigl<span class="co">[</span><span class="ot">X(Y - X'b)\bigr</span><span class="co">]</span> = 0,$$ {#eq-blp-foc}</span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>which gives the population normal equation</span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\,\beta = E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span>.$$ {#eq-blp-normal}</span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>If $E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>$ is nonsingular, the BLP coefficient is</span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>$$\beta = \bigl(E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\bigr)^{-1}\, E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span>.$$ {#eq-blp-coef}</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>This is the population analog of the sample formula</span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>${\symbf{\hat\beta = (X'X)^{-1}X'y}}$.  The population version</span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>replaces sample cross-products with their expectations.</span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>The first-order condition can equivalently be written as the</span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a>population orthogonality condition:</span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>$$E\bigl<span class="co">[</span><span class="ot">X(Y - X'\beta)\bigr</span><span class="co">]</span> = 0.$$ {#eq-blp-orth}</span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a>This says that the linear prediction error $Y - X'\beta$ is</span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a>uncorrelated with every component of $X$.  It is the population</span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>version of the sample condition ${\symbf{X'\hat u = 0}}$ that we</span>
+<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a>derived from the matrix normal equations.</span>
+<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a><span class="fu">### The BLP Approximates the CEF</span></span>
 <span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a><span class="fu">### The BLP Approximates the CEF</span></span>
-<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>The BLP and the CEF are connected by a key result: the BLP is the</span>
-<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a>best linear approximation to the CEF.  To see this, write</span>
-<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a>$$\beta = \bigl(E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\bigr)^{-1}\, E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span></span>
-<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>= \bigl(E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\bigr)^{-1}\, E\bigl<span class="co">[</span><span class="ot">X\, E[Y \mid X]\bigr</span><span class="co">]</span>,$$ {#eq-blp-cef}</span>
-<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>where the second equality uses the law of iterated expectations.</span>
-<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a>The BLP coefficient depends on $Y$ only through the CEF.  OLS is</span>
-<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a>fitting a linear function to the CEF, not directly to $Y$.</span>
-<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a>When the CEF is linear in $X$ — that is, $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> = X'\beta$</span>
-<span id="cb3-171"><a href="#cb3-171" aria-hidden="true" tabindex="-1"></a>for some $\beta$ — the BLP recovers the CEF exactly.  The linear</span>
-<span id="cb3-172"><a href="#cb3-172" aria-hidden="true" tabindex="-1"></a>model is correctly specified and OLS estimates the true conditional</span>
-<span id="cb3-173"><a href="#cb3-173" aria-hidden="true" tabindex="-1"></a>expectation.</span>
+<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a>The BLP and the CEF are connected by a key result: the BLP is the</span>
+<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a>best linear approximation to the CEF.  To see this, write</span>
+<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>$$\beta = \bigl(E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\bigr)^{-1}\, E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span></span>
+<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a>= \bigl(E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span>\bigr)^{-1}\, E\bigl<span class="co">[</span><span class="ot">X\, E[Y \mid X]\bigr</span><span class="co">]</span>,$$ {#eq-blp-cef}</span>
+<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>where the second equality uses the law of iterated expectations.</span>
+<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a>The BLP coefficient depends on $Y$ only through the CEF.  OLS is</span>
+<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>fitting a linear function to the CEF, not directly to $Y$.</span>
+<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a>When the CEF is linear in $X$ — that is, $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> = X'\beta$</span>
+<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a>for some $\beta$ — the BLP recovers the CEF exactly.  The linear</span>
+<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a>model is correctly specified and OLS estimates the true conditional</span>
+<span id="cb3-171"><a href="#cb3-171" aria-hidden="true" tabindex="-1"></a>expectation.</span>
+<span id="cb3-172"><a href="#cb3-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-173"><a href="#cb3-173" aria-hidden="true" tabindex="-1"></a>Suppose the mean mpg is a nonlinear function of weight. We can still ask which straight line comes closest to this function in the mean squared error sense. If we regress mpg on weight and a constant, we estimate the intercept and slope of this line. We don’t have to know the functional form of the CEF to estimate the BLP.</span>
 <span id="cb3-174"><a href="#cb3-174" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a>When the CEF is nonlinear, the BLP still provides the minimum mean</span>
-<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a>squared error linear approximation to it.  The OLS coefficient</span>
-<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a>retains a well-defined interpretation: it is the slope of the best</span>
-<span id="cb3-178"><a href="#cb3-178" aria-hidden="true" tabindex="-1"></a>linear predictor, even if the world is nonlinear.  This is why OLS</span>
-<span id="cb3-179"><a href="#cb3-179" aria-hidden="true" tabindex="-1"></a>remains useful in settings where the true CEF is unknown and</span>
-<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a>possibly complicated.</span>
-<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a><span class="fu">### From Population to Sample</span></span>
-<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a>The population formulas become sample formulas when we replace</span>
-<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a>expectations with sample averages.  For a sample of $n$</span>
-<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a>observations,</span>
-<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span> \approx \frac{1}{n} \sum_{i=1}^n X_i X_i'</span>
-<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a>= \frac{1}{n}\, {\symbf{X'X}}$$ {#eq-pop-sample-xx}</span>
-<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span> \approx \frac{1}{n} \sum_{i=1}^n X_i Y_i</span>
-<span id="cb3-191"><a href="#cb3-191" aria-hidden="true" tabindex="-1"></a>= \frac{1}{n}\, {\symbf{X'y}}$$ {#eq-pop-sample-xy}</span>
-<span id="cb3-192"><a href="#cb3-192" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-193"><a href="#cb3-193" aria-hidden="true" tabindex="-1"></a>Substituting into the population BLP formula gives</span>
-<span id="cb3-194"><a href="#cb3-194" aria-hidden="true" tabindex="-1"></a>$${\symbf{\hat\beta}}</span>
-<span id="cb3-195"><a href="#cb3-195" aria-hidden="true" tabindex="-1"></a>= \left(\frac{1}{n}\,{\symbf{X'X}}\right)^{-1}</span>
-<span id="cb3-196"><a href="#cb3-196" aria-hidden="true" tabindex="-1"></a>  \frac{1}{n}\,{\symbf{X'y}}</span>
-<span id="cb3-197"><a href="#cb3-197" aria-hidden="true" tabindex="-1"></a>= {\symbf{(X'X)^{-1}X'y}},$$ {#eq-sample-ols-from-pop}</span>
-<span id="cb3-198"><a href="#cb3-198" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-199"><a href="#cb3-199" aria-hidden="true" tabindex="-1"></a>which is the OLS estimator derived from the matrix normal equations.</span>
-<span id="cb3-200"><a href="#cb3-200" aria-hidden="true" tabindex="-1"></a>The $1/n$ factors cancel.  This shows what OLS does: it uses sample</span>
-<span id="cb3-201"><a href="#cb3-201" aria-hidden="true" tabindex="-1"></a>analogs to estimate the population BLP, which is the best linear</span>
-<span id="cb3-202"><a href="#cb3-202" aria-hidden="true" tabindex="-1"></a>approximation to the conditional expectation function $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$.</span>
-<span id="cb3-203"><a href="#cb3-203" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-204"><a href="#cb3-204" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-205"><a href="#cb3-205" aria-hidden="true" tabindex="-1"></a><span class="fu">## Properties of OLS estimator</span></span>
-<span id="cb3-206"><a href="#cb3-206" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-207"><a href="#cb3-207" aria-hidden="true" tabindex="-1"></a><span class="fu">### Unbiasedness</span></span>
-<span id="cb3-208"><a href="#cb3-208" aria-hidden="true" tabindex="-1"></a>In a linear model</span>
-<span id="cb3-209"><a href="#cb3-209" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-210"><a href="#cb3-210" aria-hidden="true" tabindex="-1"></a>{\symbf{y=X\beta+u,</span>
-<span id="cb3-211"><a href="#cb3-211" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-15}</span>
-<span id="cb3-212"><a href="#cb3-212" aria-hidden="true" tabindex="-1"></a> the OLS estimator is</span>
-<span id="cb3-213"><a href="#cb3-213" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-214"><a href="#cb3-214" aria-hidden="true" tabindex="-1"></a>{\symbf{\hat \beta=(X'X)^{-1}X'y</span>
-<span id="cb3-215"><a href="#cb3-215" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-16}</span>
-<span id="cb3-216"><a href="#cb3-216" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-217"><a href="#cb3-217" aria-hidden="true" tabindex="-1"></a>Since ${\symbf{y=X \beta+u}}$,</span>
-<span id="cb3-218"><a href="#cb3-218" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-219"><a href="#cb3-219" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-220"><a href="#cb3-220" aria-hidden="true" tabindex="-1"></a>{\symbf{\hat \beta=\beta + (X'X)^{-1}X'u.</span>
-<span id="cb3-221"><a href="#cb3-221" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-17}</span>
-<span id="cb3-222"><a href="#cb3-222" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-223"><a href="#cb3-223" aria-hidden="true" tabindex="-1"></a>This makes</span>
-<span id="cb3-224"><a href="#cb3-224" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-225"><a href="#cb3-225" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} {\symbf{(\hat \beta | X)=\beta + (X'X)^{-1}X'{E} (u|X).</span>
-<span id="cb3-226"><a href="#cb3-226" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-18}</span>
-<span id="cb3-227"><a href="#cb3-227" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-228"><a href="#cb3-228" aria-hidden="true" tabindex="-1"></a>The standard sufficient condition for unbiasedness is:</span>
-<span id="cb3-229"><a href="#cb3-229" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-230"><a href="#cb3-230" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} {\symbf{(u|X)=0,</span>
-<span id="cb3-231"><a href="#cb3-231" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-19}</span>
+<span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a><span class="fu">### From Population to Sample</span></span>
+<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a>The population formulas become sample formulas when we replace</span>
+<span id="cb3-178"><a href="#cb3-178" aria-hidden="true" tabindex="-1"></a>expectations with sample averages.  For a sample of $n$</span>
+<span id="cb3-179"><a href="#cb3-179" aria-hidden="true" tabindex="-1"></a>observations,</span>
+<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">XX'</span><span class="co">]</span> \approx \frac{1}{n} \sum_{i=1}^n X_i X_i'</span>
+<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a>= \frac{1}{n}\, {\symbf{X'X}}$$ {#eq-pop-sample-xx}</span>
+<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a>$$E<span class="co">[</span><span class="ot">XY</span><span class="co">]</span> \approx \frac{1}{n} \sum_{i=1}^n X_i Y_i</span>
+<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a>= \frac{1}{n}\, {\symbf{X'y}}$$ {#eq-pop-sample-xy}</span>
+<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a>Substituting into the population BLP formula gives</span>
+<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>$${\symbf{\hat\beta}}</span>
+<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a>= \left(\frac{1}{n}\,{\symbf{X'X}}\right)^{-1}</span>
+<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a>  \frac{1}{n}\,{\symbf{X'y}}</span>
+<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>= {\symbf{(X'X)^{-1}X'y}},$$ {#eq-sample-ols-from-pop}</span>
+<span id="cb3-191"><a href="#cb3-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-192"><a href="#cb3-192" aria-hidden="true" tabindex="-1"></a>which is the OLS estimator derived from the matrix normal equations.</span>
+<span id="cb3-193"><a href="#cb3-193" aria-hidden="true" tabindex="-1"></a>The $1/n$ factors cancel.  This shows what OLS does: it uses sample</span>
+<span id="cb3-194"><a href="#cb3-194" aria-hidden="true" tabindex="-1"></a>analogs to estimate the population BLP, which is the best linear</span>
+<span id="cb3-195"><a href="#cb3-195" aria-hidden="true" tabindex="-1"></a>approximation to the conditional expectation function $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span>$.</span>
+<span id="cb3-196"><a href="#cb3-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-197"><a href="#cb3-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-198"><a href="#cb3-198" aria-hidden="true" tabindex="-1"></a><span class="fu">## Properties of OLS estimator</span></span>
+<span id="cb3-199"><a href="#cb3-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-200"><a href="#cb3-200" aria-hidden="true" tabindex="-1"></a><span class="fu">### Unbiasedness</span></span>
+<span id="cb3-201"><a href="#cb3-201" aria-hidden="true" tabindex="-1"></a>In a linear model</span>
+<span id="cb3-202"><a href="#cb3-202" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-203"><a href="#cb3-203" aria-hidden="true" tabindex="-1"></a>{\symbf{y=X\beta+u,</span>
+<span id="cb3-204"><a href="#cb3-204" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-15}</span>
+<span id="cb3-205"><a href="#cb3-205" aria-hidden="true" tabindex="-1"></a> the OLS estimator is</span>
+<span id="cb3-206"><a href="#cb3-206" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-207"><a href="#cb3-207" aria-hidden="true" tabindex="-1"></a>{\symbf{\hat \beta=(X'X)^{-1}X'y</span>
+<span id="cb3-208"><a href="#cb3-208" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-16}</span>
+<span id="cb3-209"><a href="#cb3-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-210"><a href="#cb3-210" aria-hidden="true" tabindex="-1"></a>Since ${\symbf{y=X \beta+u}}$,</span>
+<span id="cb3-211"><a href="#cb3-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-212"><a href="#cb3-212" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-213"><a href="#cb3-213" aria-hidden="true" tabindex="-1"></a>{\symbf{\hat \beta=\beta + (X'X)^{-1}X'u.</span>
+<span id="cb3-214"><a href="#cb3-214" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-17}</span>
+<span id="cb3-215"><a href="#cb3-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-216"><a href="#cb3-216" aria-hidden="true" tabindex="-1"></a>This makes</span>
+<span id="cb3-217"><a href="#cb3-217" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-218"><a href="#cb3-218" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} {\symbf{(\hat \beta | X)=\beta + (X'X)^{-1}X'{E} (u|X).</span>
+<span id="cb3-219"><a href="#cb3-219" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-18}</span>
+<span id="cb3-220"><a href="#cb3-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-221"><a href="#cb3-221" aria-hidden="true" tabindex="-1"></a>The standard sufficient condition for unbiasedness is:</span>
+<span id="cb3-222"><a href="#cb3-222" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-223"><a href="#cb3-223" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} {\symbf{(u|X)=0,</span>
+<span id="cb3-224"><a href="#cb3-224" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-19}</span>
+<span id="cb3-225"><a href="#cb3-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-226"><a href="#cb3-226" aria-hidden="true" tabindex="-1"></a>Given the design, the conditional mean of the outcome is $E<span class="co">[</span><span class="ot">y \mid X</span><span class="co">]</span> = X\beta$.</span>
+<span id="cb3-227"><a href="#cb3-227" aria-hidden="true" tabindex="-1"></a>Individual outcomes vary around that mean. With full column rank, @eq-ols-18</span>
+<span id="cb3-228"><a href="#cb3-228" aria-hidden="true" tabindex="-1"></a>gives the exact condition for conditional unbiasedness: $X'E<span class="co">[</span><span class="ot">u \mid X</span><span class="co">]</span>=0$</span>
+<span id="cb3-229"><a href="#cb3-229" aria-hidden="true" tabindex="-1"></a>almost surely. Strict exogeneity in @eq-ols-19 is sufficient.</span>
+<span id="cb3-230"><a href="#cb3-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-231"><a href="#cb3-231" aria-hidden="true" tabindex="-1"></a>In a time series we also condition on the regressors in subsequent periods. Let’s take a simple autoregression</span>
 <span id="cb3-232"><a href="#cb3-232" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-233"><a href="#cb3-233" aria-hidden="true" tabindex="-1"></a>Given the design, the conditional mean of the outcome is $E<span class="co">[</span><span class="ot">y \mid X</span><span class="co">]</span> = X\beta$.</span>
-<span id="cb3-234"><a href="#cb3-234" aria-hidden="true" tabindex="-1"></a>Individual outcomes vary around that mean. With full column rank, @eq-ols-18</span>
-<span id="cb3-235"><a href="#cb3-235" aria-hidden="true" tabindex="-1"></a>gives the exact condition for conditional unbiasedness: $X'E<span class="co">[</span><span class="ot">u \mid X</span><span class="co">]</span>=0$</span>
-<span id="cb3-236"><a href="#cb3-236" aria-hidden="true" tabindex="-1"></a>almost surely. Strict exogeneity in @eq-ols-19 is sufficient.</span>
-<span id="cb3-237"><a href="#cb3-237" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-238"><a href="#cb3-238" aria-hidden="true" tabindex="-1"></a>In a time series, the design includes future rows. To see why this matters,</span>
-<span id="cb3-239"><a href="#cb3-239" aria-hidden="true" tabindex="-1"></a>consider the autoregression</span>
-<span id="cb3-240"><a href="#cb3-240" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-241"><a href="#cb3-241" aria-hidden="true" tabindex="-1"></a>$$ y_t = \beta_1 + \beta_2 y_{t-1} + u_t, \quad u_t \sim {{\mathrm{IID}}} (0, \sigma^2). $$ {#eq-ols-20}</span>
+<span id="cb3-233"><a href="#cb3-233" aria-hidden="true" tabindex="-1"></a>$$ y_t = \beta_1 + \beta_2 y_{t-1} + u_t, \quad u_t \sim {{\mathrm{IID}}} (0, \sigma^2). $$ {#eq-ols-20}</span>
+<span id="cb3-234"><a href="#cb3-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-235"><a href="#cb3-235" aria-hidden="true" tabindex="-1"></a>The current shock enters $y_t$, which becomes the regressor in the next row.</span>
+<span id="cb3-236"><a href="#cb3-236" aria-hidden="true" tabindex="-1"></a>We can calculate the bias in a two-period example. Set $y_0=0$ and both true</span>
+<span id="cb3-237"><a href="#cb3-237" aria-hidden="true" tabindex="-1"></a>coefficients to zero. Let the two shocks independently take values $-1$ and $1$</span>
+<span id="cb3-238"><a href="#cb3-238" aria-hidden="true" tabindex="-1"></a>with equal probability. Fitting an intercept and slope to the two observations</span>
+<span id="cb3-239"><a href="#cb3-239" aria-hidden="true" tabindex="-1"></a>gives $\hat\beta_2=(y_2-y_1)/y_1$. The slope is zero when the shocks agree and</span>
+<span id="cb3-240"><a href="#cb3-240" aria-hidden="true" tabindex="-1"></a>$-2$ when they differ. Each event has probability one half, so the expected</span>
+<span id="cb3-241"><a href="#cb3-241" aria-hidden="true" tabindex="-1"></a>slope is $-1$ even though the true slope is zero.</span>
 <span id="cb3-242"><a href="#cb3-242" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-243"><a href="#cb3-243" aria-hidden="true" tabindex="-1"></a>The current shock enters $y_t$, which becomes the regressor in the next row.</span>
-<span id="cb3-244"><a href="#cb3-244" aria-hidden="true" tabindex="-1"></a>We can calculate the bias in a two-period example. Set $y_0=0$ and both true</span>
-<span id="cb3-245"><a href="#cb3-245" aria-hidden="true" tabindex="-1"></a>coefficients to zero. Let the two shocks independently take values $-1$ and $1$</span>
-<span id="cb3-246"><a href="#cb3-246" aria-hidden="true" tabindex="-1"></a>with equal probability. Fitting an intercept and slope to the two observations</span>
-<span id="cb3-247"><a href="#cb3-247" aria-hidden="true" tabindex="-1"></a>gives $\hat\beta_2=(y_2-y_1)/y_1$. The slope is zero when the shocks agree and</span>
-<span id="cb3-248"><a href="#cb3-248" aria-hidden="true" tabindex="-1"></a>$-2$ when they differ. Each event has probability one half, so the expected</span>
-<span id="cb3-249"><a href="#cb3-249" aria-hidden="true" tabindex="-1"></a>slope is $-1$ even though the true slope is zero.</span>
+<span id="cb3-243"><a href="#cb3-243" aria-hidden="true" tabindex="-1"></a>There is a weaker condition -- weaker than the strict exogeneity above, and in fact</span>
+<span id="cb3-244"><a href="#cb3-244" aria-hidden="true" tabindex="-1"></a>the weakest of the conditions in this chapter:</span>
+<span id="cb3-245"><a href="#cb3-245" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-246"><a href="#cb3-246" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} {\symbf{(X' u)=0,</span>
+<span id="cb3-247"><a href="#cb3-247" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-21}</span>
+<span id="cb3-248"><a href="#cb3-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-249"><a href="#cb3-249" aria-hidden="true" tabindex="-1"></a>This is a moment condition, and it is what GMM estimators are built on.  It is a separate assumption from getting the functional form right: a correctly specified linear equation can still have $E({\symbf{X'u}}) \neq 0$, which is exactly the endogeneity problem of a later chapter.</span>
 <span id="cb3-250"><a href="#cb3-250" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-251"><a href="#cb3-251" aria-hidden="true" tabindex="-1"></a>There is a weaker condition -- weaker than the strict exogeneity above, and in fact</span>
-<span id="cb3-252"><a href="#cb3-252" aria-hidden="true" tabindex="-1"></a>the weakest of the conditions in this chapter:</span>
-<span id="cb3-253"><a href="#cb3-253" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-254"><a href="#cb3-254" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} {\symbf{(X' u)=0,</span>
-<span id="cb3-255"><a href="#cb3-255" aria-hidden="true" tabindex="-1"></a>}}$$ {#eq-ols-21}</span>
-<span id="cb3-256"><a href="#cb3-256" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-257"><a href="#cb3-257" aria-hidden="true" tabindex="-1"></a>This is a moment condition, and it is what GMM estimators are built on.  It is a separate assumption from getting the functional form right: a correctly specified linear equation can still have $E({\symbf{X'u}}) \neq 0$, which is exactly the endogeneity problem of a later chapter.</span>
-<span id="cb3-258"><a href="#cb3-258" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-259"><a href="#cb3-259" aria-hidden="true" tabindex="-1"></a><span class="fu">### Consistency</span></span>
-<span id="cb3-260"><a href="#cb3-260" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-261"><a href="#cb3-261" aria-hidden="true" tabindex="-1"></a>Consistency does not need strict exogeneity. A much weaker condition suffices:</span>
-<span id="cb3-262"><a href="#cb3-262" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-263"><a href="#cb3-263" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} (u_t|X_t)=0,</span>
-<span id="cb3-264"><a href="#cb3-264" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ols-22}</span>
-<span id="cb3-265"><a href="#cb3-265" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-266"><a href="#cb3-266" aria-hidden="true" tabindex="-1"></a>This condition is much weaker since it only assumes that the mean of current error term does not depend on the current predictors.  Even a model with lagged dependent variable can easily satisfy this condition.  This condition is called **contemporaneous exogeneity**.  It is the weakest of the</span>
-<span id="cb3-267"><a href="#cb3-267" aria-hidden="true" tabindex="-1"></a>three conditional-mean conditions worth keeping apart.  It is sufficient for</span>
-<span id="cb3-268"><a href="#cb3-268" aria-hidden="true" tabindex="-1"></a>consistency but not necessary: what consistency actually requires is the moment</span>
-<span id="cb3-269"><a href="#cb3-269" aria-hidden="true" tabindex="-1"></a>condition at the foot of the list below.</span>
-<span id="cb3-270"><a href="#cb3-270" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-271"><a href="#cb3-271" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Strict exogeneity**, $E<span class="co">[</span><span class="ot">u_t \mid X_1, \dots, X_n</span><span class="co">]</span>=0$: the error in every</span>
-<span id="cb3-272"><a href="#cb3-272" aria-hidden="true" tabindex="-1"></a>  period has conditional mean zero given the full design. This suffices for</span>
-<span id="cb3-273"><a href="#cb3-273" aria-hidden="true" tabindex="-1"></a>  conditional unbiasedness.</span>
-<span id="cb3-274"><a href="#cb3-274" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Predeterminedness**, $E<span class="co">[</span><span class="ot">u_t \mid \mathcal F_t</span><span class="co">]</span>=0$, where</span>
-<span id="cb3-275"><a href="#cb3-275" aria-hidden="true" tabindex="-1"></a>  $\mathcal F_t = \sigma(X_1, \dots, X_t)$ is the regressor history through period</span>
-<span id="cb3-276"><a href="#cb3-276" aria-hidden="true" tabindex="-1"></a>  $t$. This implies that $X_t$ is orthogonal to the current and all future</span>
-<span id="cb3-277"><a href="#cb3-277" aria-hidden="true" tabindex="-1"></a>  errors. The converse can fail even with one regressor. Let $X$ take the</span>
-<span id="cb3-278"><a href="#cb3-278" aria-hidden="true" tabindex="-1"></a>  values $-1,0,1$ with equal probabilities and set $u=3X^2-2$. Then</span>
-<span id="cb3-279"><a href="#cb3-279" aria-hidden="true" tabindex="-1"></a>  $E<span class="co">[</span><span class="ot">u</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">Xu</span><span class="co">]</span>=0$, yet $E<span class="co">[</span><span class="ot">u\mid X=0</span><span class="co">]</span>=-2$.</span>
-<span id="cb3-280"><a href="#cb3-280" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Contemporaneous exogeneity**, $E<span class="co">[</span><span class="ot">u_t \mid X_t</span><span class="co">]</span>=0$.</span>
-<span id="cb3-281"><a href="#cb3-281" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Contemporaneous orthogonality**, $E<span class="co">[</span><span class="ot">X_t u_t</span><span class="co">]</span>=0$ -- mere zero correlation. This</span>
-<span id="cb3-282"><a href="#cb3-282" aria-hidden="true" tabindex="-1"></a>  is weakest of all, and it is what consistency actually needs: together with a</span>
-<span id="cb3-283"><a href="#cb3-283" aria-hidden="true" tabindex="-1"></a>  rank condition and a law of large numbers -- which for dependent</span>
-<span id="cb3-284"><a href="#cb3-284" aria-hidden="true" tabindex="-1"></a>  data needs the weak-dependence conditions of the <span class="co">[</span><span class="ot">MLE chapter</span><span class="co">](mle.qmd)</span> -- it gives</span>
-<span id="cb3-285"><a href="#cb3-285" aria-hidden="true" tabindex="-1"></a>  $\mathrm{plim}\, n^{-1}{\symbf{X'u = 0}}$ and hence</span>
-<span id="cb3-286"><a href="#cb3-286" aria-hidden="true" tabindex="-1"></a>  $\mathrm{plim}\, \hat\beta = \beta$. Contemporaneous *exogeneity* is a</span>
-<span id="cb3-287"><a href="#cb3-287" aria-hidden="true" tabindex="-1"></a>  strictly stronger, sufficient condition -- it constrains the whole conditional</span>
-<span id="cb3-288"><a href="#cb3-288" aria-hidden="true" tabindex="-1"></a>  mean rather than a single covariance -- so the $E<span class="co">[</span><span class="ot">{\symbf{X'u}}</span><span class="co">]</span>=0$ introduced under</span>
-<span id="cb3-289"><a href="#cb3-289" aria-hidden="true" tabindex="-1"></a>  unbiasedness above sits at the *bottom* of this ladder, not between the others.</span>
-<span id="cb3-290"><a href="#cb3-290" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-291"><a href="#cb3-291" aria-hidden="true" tabindex="-1"></a>Each condition implies the next, because conditioning on a larger information set</span>
-<span id="cb3-292"><a href="#cb3-292" aria-hidden="true" tabindex="-1"></a>is a more restrictive requirement, not a less restrictive one.  The ladder needs the</span>
-<span id="cb3-293"><a href="#cb3-293" aria-hidden="true" tabindex="-1"></a>information sets to be nested, which is why $\mathcal F_t$ is defined above as</span>
-<span id="cb3-294"><a href="#cb3-294" aria-hidden="true" tabindex="-1"></a>regressor history:</span>
-<span id="cb3-295"><a href="#cb3-295" aria-hidden="true" tabindex="-1"></a>$\sigma(X_t) \subseteq \sigma(X_1,\dots,X_t) \subseteq \sigma(X_1,\dots,X_n)$.</span>
-<span id="cb3-296"><a href="#cb3-296" aria-hidden="true" tabindex="-1"></a>Widen $\mathcal F_t$ to include past errors or other series and strict exogeneity no</span>
-<span id="cb3-297"><a href="#cb3-297" aria-hidden="true" tabindex="-1"></a>longer implies predeterminedness, because then neither information set contains the</span>
-<span id="cb3-298"><a href="#cb3-298" aria-hidden="true" tabindex="-1"></a>other.  By the law of iterated expectations,</span>
-<span id="cb3-299"><a href="#cb3-299" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb3-300"><a href="#cb3-300" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">u_t \mid X_t</span><span class="co">]</span> = E \bigl<span class="co">[</span><span class="ot"> E[u_t \mid \mathcal F_t] \;\big|\; X_t \bigr</span><span class="co">]</span> = 0,</span>
-<span id="cb3-301"><a href="#cb3-301" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ols-23}</span>
-<span id="cb3-302"><a href="#cb3-302" aria-hidden="true" tabindex="-1"></a>so predeterminedness delivers contemporaneous exogeneity but not conversely.  In</span>
-<span id="cb3-303"><a href="#cb3-303" aria-hidden="true" tabindex="-1"></a>the time series example, then, the OLS estimator is biased, but can still be</span>
-<span id="cb3-304"><a href="#cb3-304" aria-hidden="true" tabindex="-1"></a>consistent, if we are willing to assume no contemporaneous correlation.</span>
-<span id="cb3-305"><a href="#cb3-305" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-306"><a href="#cb3-306" aria-hidden="true" tabindex="-1"></a>Note: general linear hypothesis testing, the Chow test for structural change, and heteroskedasticity- and autocorrelation-consistent (HAC) standard errors (White, Newey-West) are all standard OLS extensions, but are covered in the <span class="co">[</span><span class="ot">Maximum Likelihood chapter</span><span class="co">](mle.qmd)</span> alongside this guide's other estimation-inference material rather than repeated here.</span>
-<span id="cb3-307"><a href="#cb3-307" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-308"><a href="#cb3-308" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
-<span id="cb3-309"><a href="#cb3-309" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-310"><a href="#cb3-310" aria-hidden="true" tabindex="-1"></a>OLS chooses the coefficients that minimize the sum of squared residuals, which gives the normal equations and the estimator $(X'X)^{-1}X'y$. Geometrically it projects $y$ onto the column space of $X$. The fitted values are the projection and the residuals are orthogonal to it. In the population, OLS estimates the best linear predictor, the best linear approximation to the conditional expectation function. So its coefficients keep a clear meaning even when the true conditional mean is nonlinear.</span>
-<span id="cb3-311"><a href="#cb3-311" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-312"><a href="#cb3-312" aria-hidden="true" tabindex="-1"></a>The properties depend on what we assume about the error. Strict exogeneity, a zero mean of the error given every regressor in every period, makes OLS unbiased. A lagged dependent variable breaks it. Consistency needs much less, only zero correlation between the regressors and the current error, plus a rank condition and a law of large numbers. So OLS can be biased in a dynamic model and still consistent.</span>
+<span id="cb3-251"><a href="#cb3-251" aria-hidden="true" tabindex="-1"></a><span class="fu">### Consistency</span></span>
+<span id="cb3-252"><a href="#cb3-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-253"><a href="#cb3-253" aria-hidden="true" tabindex="-1"></a>Consistency does not need strict exogeneity. A much weaker condition suffices:</span>
+<span id="cb3-254"><a href="#cb3-254" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-255"><a href="#cb3-255" aria-hidden="true" tabindex="-1"></a>{{\mathrm{E}}} (u_t|X_t)=0,</span>
+<span id="cb3-256"><a href="#cb3-256" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ols-22}</span>
+<span id="cb3-257"><a href="#cb3-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-258"><a href="#cb3-258" aria-hidden="true" tabindex="-1"></a>Here we condition only on the current regressors. We call this **contemporaneous exogeneity**. In our example the regressor is last period’s dependent variable. The mean of the current error given this variable is zero even though strict exogeneity fails. Of the three conditional mean assumptions below, this is the weakest. With the usual rank and convergence conditions it suffices for consistency. We can get by with the last moment condition on the list.</span>
+<span id="cb3-259"><a href="#cb3-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-260"><a href="#cb3-260" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Strict exogeneity**, $E<span class="co">[</span><span class="ot">u_t \mid X_1, \dots, X_n</span><span class="co">]</span>=0$: the error in every</span>
+<span id="cb3-261"><a href="#cb3-261" aria-hidden="true" tabindex="-1"></a>  period has conditional mean zero given the full design. This suffices for</span>
+<span id="cb3-262"><a href="#cb3-262" aria-hidden="true" tabindex="-1"></a>  conditional unbiasedness.</span>
+<span id="cb3-263"><a href="#cb3-263" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Predeterminedness**, $E<span class="co">[</span><span class="ot">u_t \mid \mathcal F_t</span><span class="co">]</span>=0$, where</span>
+<span id="cb3-264"><a href="#cb3-264" aria-hidden="true" tabindex="-1"></a>  $\mathcal F_t = \sigma(X_1, \dots, X_t)$ is the regressor history through period</span>
+<span id="cb3-265"><a href="#cb3-265" aria-hidden="true" tabindex="-1"></a>  $t$. This implies that $X_t$ is orthogonal to the current and all future</span>
+<span id="cb3-266"><a href="#cb3-266" aria-hidden="true" tabindex="-1"></a>  errors. The converse can fail even with one regressor. Let $X$ take the</span>
+<span id="cb3-267"><a href="#cb3-267" aria-hidden="true" tabindex="-1"></a>  values $-1,0,1$ with equal probabilities and set $u=3X^2-2$. Then</span>
+<span id="cb3-268"><a href="#cb3-268" aria-hidden="true" tabindex="-1"></a>  $E<span class="co">[</span><span class="ot">u</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">Xu</span><span class="co">]</span>=0$, yet $E<span class="co">[</span><span class="ot">u\mid X=0</span><span class="co">]</span>=-2$.</span>
+<span id="cb3-269"><a href="#cb3-269" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Contemporaneous exogeneity**, $E<span class="co">[</span><span class="ot">u_t \mid X_t</span><span class="co">]</span>=0$.</span>
+<span id="cb3-270"><a href="#cb3-270" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Contemporaneous orthogonality**, $E<span class="co">[</span><span class="ot">X_t u_t</span><span class="co">]</span>=0$ -- mere zero correlation. This</span>
+<span id="cb3-271"><a href="#cb3-271" aria-hidden="true" tabindex="-1"></a>  is weakest of all, and it is what consistency actually needs: together with a</span>
+<span id="cb3-272"><a href="#cb3-272" aria-hidden="true" tabindex="-1"></a>  rank condition and a law of large numbers -- which for dependent</span>
+<span id="cb3-273"><a href="#cb3-273" aria-hidden="true" tabindex="-1"></a>  data needs the weak-dependence conditions of the <span class="co">[</span><span class="ot">MLE chapter</span><span class="co">](mle.qmd)</span> -- it gives</span>
+<span id="cb3-274"><a href="#cb3-274" aria-hidden="true" tabindex="-1"></a>  $\mathrm{plim}\, n^{-1}{\symbf{X'u = 0}}$ and hence</span>
+<span id="cb3-275"><a href="#cb3-275" aria-hidden="true" tabindex="-1"></a>  $\mathrm{plim}\, \hat\beta = \beta$. Contemporaneous *exogeneity* is a</span>
+<span id="cb3-276"><a href="#cb3-276" aria-hidden="true" tabindex="-1"></a>  strictly stronger, sufficient condition -- it constrains the whole conditional</span>
+<span id="cb3-277"><a href="#cb3-277" aria-hidden="true" tabindex="-1"></a>  mean rather than a single covariance -- so the $E<span class="co">[</span><span class="ot">{\symbf{X'u}}</span><span class="co">]</span>=0$ introduced under</span>
+<span id="cb3-278"><a href="#cb3-278" aria-hidden="true" tabindex="-1"></a>  unbiasedness above sits at the *bottom* of this ladder, not between the others.</span>
+<span id="cb3-279"><a href="#cb3-279" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-280"><a href="#cb3-280" aria-hidden="true" tabindex="-1"></a>Each condition implies the next, because conditioning on a larger information set</span>
+<span id="cb3-281"><a href="#cb3-281" aria-hidden="true" tabindex="-1"></a>is a more restrictive requirement, not a less restrictive one.  The ladder needs the</span>
+<span id="cb3-282"><a href="#cb3-282" aria-hidden="true" tabindex="-1"></a>information sets to be nested, which is why $\mathcal F_t$ is defined above as</span>
+<span id="cb3-283"><a href="#cb3-283" aria-hidden="true" tabindex="-1"></a>regressor history:</span>
+<span id="cb3-284"><a href="#cb3-284" aria-hidden="true" tabindex="-1"></a>$\sigma(X_t) \subseteq \sigma(X_1,\dots,X_t) \subseteq \sigma(X_1,\dots,X_n)$.</span>
+<span id="cb3-285"><a href="#cb3-285" aria-hidden="true" tabindex="-1"></a>Widen $\mathcal F_t$ to include past errors or other series and strict exogeneity no</span>
+<span id="cb3-286"><a href="#cb3-286" aria-hidden="true" tabindex="-1"></a>longer implies predeterminedness, because then neither information set contains the</span>
+<span id="cb3-287"><a href="#cb3-287" aria-hidden="true" tabindex="-1"></a>other.  By the law of iterated expectations,</span>
+<span id="cb3-288"><a href="#cb3-288" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-289"><a href="#cb3-289" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">u_t \mid X_t</span><span class="co">]</span> = E \bigl<span class="co">[</span><span class="ot"> E[u_t \mid \mathcal F_t] \;\big|\; X_t \bigr</span><span class="co">]</span> = 0,</span>
+<span id="cb3-290"><a href="#cb3-290" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ols-23}</span>
+<span id="cb3-291"><a href="#cb3-291" aria-hidden="true" tabindex="-1"></a>so predeterminedness delivers contemporaneous exogeneity but not conversely.  In</span>
+<span id="cb3-292"><a href="#cb3-292" aria-hidden="true" tabindex="-1"></a>the time series example, then, the OLS estimator is biased, but can still be</span>
+<span id="cb3-293"><a href="#cb3-293" aria-hidden="true" tabindex="-1"></a>consistent, if we are willing to assume no contemporaneous correlation.</span>
+<span id="cb3-294"><a href="#cb3-294" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-295"><a href="#cb3-295" aria-hidden="true" tabindex="-1"></a>We discuss the general linear hypothesis and the Chow test for structural change in the <span class="co">[</span><span class="ot">Maximum Likelihood chapter</span><span class="co">](mle.qmd)</span>. There we also discuss White’s heteroskedasticity-consistent standard errors and the heteroskedasticity and autocorrelation consistent (HAC) standard errors of Newey and West.</span>
+<span id="cb3-296"><a href="#cb3-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-297"><a href="#cb3-297" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb3-298"><a href="#cb3-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-299"><a href="#cb3-299" aria-hidden="true" tabindex="-1"></a>OLS chooses the coefficients that minimize the sum of squared residuals, which gives the normal equations and the estimator $(X'X)^{-1}X'y$. Geometrically it projects $y$ onto the column space of $X$. The fitted values are the projection and the residuals are orthogonal to it. In the population, OLS estimates the best linear predictor, the best linear approximation to the conditional expectation function. So its coefficients keep a clear meaning even when the true conditional mean is nonlinear.</span>
+<span id="cb3-300"><a href="#cb3-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-301"><a href="#cb3-301" aria-hidden="true" tabindex="-1"></a>In the two-period example we used the first observation’s dependent variable as a regressor in the second observation. For unbiasedness it suffices that the error have mean zero given all the regressors in all periods. This fails in our example. For consistency we only need the population means of the products of the current regressors and the error to be zero, a rank condition and a law of large numbers. So we can have bias in a finite sample and still have consistency.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

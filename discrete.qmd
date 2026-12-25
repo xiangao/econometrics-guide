@@ -115,8 +115,7 @@ $$
 \gamma_1- {{\symbf{X}}}_t \beta )
 $$ {#eq-discrete-12}
 
-These probabilities depend solely on the value of the index function
-and on the two threshold parameters.
+To calculate any of the three probabilities we need only the value of the index and the two cutoffs.
 
 Two normalizations are needed before any of this can be estimated, and they are
 easy to pass over.  First, the *location*: an intercept in ${{\symbf{X}}}_t \beta$ and
@@ -179,8 +178,7 @@ What the ambiguous formula really costs is clarity about *which normalization is
 
 ### Independence of Irrelevant Alternatives
 
-Both logit forms carry a restriction that comes from the softmax itself.  Take the
-ratio of two choice probabilities.  With individual-specific regressors,
+What restriction do we impose by using the logit formula? Let’s take the ratio of two probabilities. With individual-specific variables we get
 
 $$
 \frac{\Pr(y_t = j)}{\Pr(y_t = l)} = \exp \bigl( {{\symbf{X}}}_t (\beta^j - \beta^l) \bigr),
@@ -211,6 +209,6 @@ substitution pattern you are worried about can be described by a grouping.
 
 ## Summary
 
-A binary outcome's conditional mean is a probability, so probit and logit pass a linear index through a CDF to keep it between 0 and 1. Both are fitted by maximum likelihood with a globally concave log-likelihood. The estimate exists and is finite only with full-rank regressors and no separation. Ordered probit adds thresholds on a latent index, with location and scale fixed by normalization. Multinomial logit lets coefficients vary by alternative for individual characteristics. Conditional logit uses one coefficient vector for characteristics that vary by alternative. In every case the coefficients are not effects on probabilities, and the average marginal effect is the usual summary.
+If we code the dependent variable 0 and 1, its conditional mean is the probability of getting a 1. Applying the normal or logistic CDF to the linear index gives us a number between 0 and 1. Both log likelihoods are globally concave. For a unique finite maximum likelihood estimate we need full column rank and no separation. In ordered probit we also estimate cutoffs after normalizing location and scale. Take the choice of transportation. In multinomial logit we allow income to have a different coefficient for each alternative. In conditional logit the travel times differ but we use a common coefficient. To see how a probability changes we usually average the marginal effects calculated for each person. We cannot read the effect off the coefficient.
 
-Both logit forms impose independence of irrelevant alternatives: the odds between two choices do not depend on the rest of the menu. The red-bus/blue-bus example shows why that can fail. Nested logit relaxes it across groups of close substitutes, and mixed logit can relax it through random coefficients. A point-mass mixing distribution gives ordinary multinomial logit and preserves IIA.
+If as many people take the red bus as drive, both logit models imply the same odds after we add the blue bus. This is independence of irrelevant alternatives (IIA). We would expect the two buses to compete mainly with each other. Nested logit relaxes IIA across groups. Mixed logit can relax IIA by letting coefficients vary across people. If everybody has the same coefficients we are back to multinomial logit with IIA.

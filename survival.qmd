@@ -17,36 +17,15 @@ history analysis.  We use survival models to analyze data that have the followin
 2. some observations are censored; that is, some units are not in the data set anymore for some reason before an event happens.  For some units we observe the event and the exact waiting time; for others it has not occurred, and all we know is that the waiting time exceeds the observation time.  However, we believe if they stayed in the study, sooner or later an event would happen.
 3.  we are trying to explain (predict) the occurrence of an event with some predictors (explanatory variables).
 
-Censoring is what makes this its own subject, and it carries an assumption that
-belongs before any estimator.  Censoring must be **independent**, or
-noninformative: being censored may not carry information about when the event
-would have happened.  What that requires is not the same for every estimator, and
-the difference matters.
+Say we want to know what proportion of the lung cancer patients live more than a year. We lost track of a patient after six months. In calculating this proportion what do we do with this patient? We will make an assumption of **independent** censoring. This is also called noninformative censoring.
 
-Kaplan-Meier estimates a *marginal* survival curve and adjusts for nothing, so it
-needs censoring independent of the event time marginally, in the population the
-curve describes.  Independence conditional on covariates does not rescue it.  If
-sicker patients are censored earlier, the unadjusted curve is biased even when
-censoring is independent within every covariate stratum.
+Let’s say we use Kaplan-Meier for the *marginal* survival curve. For the first six months we can use the observation. After six months we have to rely on the experience of the other patients. This requires independence of censoring time and survival time in the whole group. Say the more seriously ill patients have shorter survival times and we tend to lose track of them earlier. Even if we have independence within each class of illness we can get a biased estimate by pooling the data.
 
-The Cox partial likelihood conditions on the covariates in the model, so there
-the weaker conditional version is enough: given those covariates, units censored
-at a given time must be neither more nor less likely to experience the event than
-comparable units still under observation.
+In the Cox regression below we include age and sex. Say the patient we lost was a man aged 60. For the partial likelihood it suffices to assume that conditional on the explanatory variables censoring is independent. That is, knowing that we lost track of him should tell us nothing further about his survival time once we know that he was a man aged 60 and survived six months.
 
-When censoring depends on covariates and a marginal curve is the target, name the
-estimand and make the adjustment explicit.  Stratify, standardize over the
-covariate distribution, or weight by the inverse probability of remaining
-uncensored.
+We can also do Kaplan-Meier separately by age and sex and average the curves using the age and sex distribution of the population we are interested in. This way we get a marginal curve. Or we can weight each observation by the inverse of the probability of still being followed.
 
-This is an identification assumption, not a technical footnote.  It fails whenever
-units leave for reasons tied to the outcome -- patients withdrawing because they are
-deteriorating, firms vanishing from a sample shortly before they fail, workers
-leaving a spell study just as re-employment arrives.  Nothing in the data announces
-the failure and no sample size repairs it.  The usual response is to bring the
-relevant variables into the model, which weakens what the conditional estimators
-have to assume, and then to argue explicitly why the censoring that remains is
-unrelated to the event process.
+Of course we may have lost the patient just because he got worse. Similarly we may lose a firm just before bankruptcy or an unemployed person just as she finds a job. In each case we have an identification problem. We can add explanatory variables and ask whether we have independence conditional on these variables. We have to justify this assumption. We cannot verify it from the data however large the sample.
 
 
 Let $T$ denote the time variable, a nonnegative, continuous
@@ -284,16 +263,7 @@ One caveat when reading these next to the Cox fit above.  `survreg` estimates
 hazard shortens expected survival time.  A sign flip between the two tables is
 the expected result of the differing parameterizations, not a contradiction.
 
-Expect the reversal of direction; do not expect mirror-image magnitudes.
-Exponential and Weibull are the families that are both PH and AFT, and there the
-two parameterizations are related exactly through the shape parameter, so the AFT
-coefficient scaled by the shape recovers the PH coefficient up to sign.
-Log-logistic, the third fit above, is an AFT family that is *not* proportional
-hazards at all, so it has no PH coefficient to be the mirror of.  Setting a
-log-logistic fit beside a Cox fit compares two different models of the same data.
-Agreement in direction is then substantive evidence that the covariate acts the
-same way under both, not an identity delivered by the parameterization.  If
-either model is misspecified, nothing forces even the signs to match.
+Take the Weibull regression. If we multiply the AFT coefficient by the shape parameter and change the sign, we get the PH coefficient for the same model. In the exponential case the shape parameter is one. We expect a change in sign in going from time to hazard, but why should the magnitudes be the same? Notice also that the third regression we ran was log-logistic. This is an AFT model and we do *not* have proportional hazards. There is no PH coefficient to calculate in this case. If we get the same conclusion about the direction of the effect from this regression and the Cox regression, we have learned something from fitting the two models. We can even get conflicting signs if either model is misspecified.
 
 
 

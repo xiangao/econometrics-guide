@@ -39,12 +39,7 @@ There need be no threshold in $y$ at all.
 | **Is a threshold in $y$ known?** | yes | yes | not in general |
 | **What determines observation** | the value of $y$ | the value of $y$ | a separate selection process, usually its own equation |
 
-The union example is sample selection.  We observe education for everybody,
-members and non-members alike, and income only for members.  Nothing tells us
-that a non-member's income sits above or below any particular figure; it is
-simply missing.  Union membership is the selection equation, and it is what the
-estimation below has to model.  So read sample selection as missing outcome data
-governed by a selection process.
+Suppose we know how many years of schooling everybody has but have income information only for union members. Take somebody who does not belong to the union. Can we say that his income is below \$20,000? We have no such information. What determines whether we observe income here is union membership. We need an equation for the union membership decision. This is an example of sample selection.
 
 
 
@@ -112,8 +107,7 @@ $$
 \beta)^2 - \sum_{t=1}^n \log \Phi ({{\symbf{X}}}_t \beta / \sigma).
 $$ {#eq-censored-4}
 
-This can be estimated by MLE.  In Stata, truncreg is the command to do
-truncated regression model.
+We can use truncreg in Stata to do the maximum likelihood estimation for the truncated sample.
 
 ## Censored Models
 
@@ -152,8 +146,7 @@ $$
 \log(\frac{1}{\sigma} \phi ((y_t - {{\symbf{X}}}_t \beta)/\sigma ))
 $$ {#eq-censored-9}
 
-This can be estimated by MLE. In Stata, tobit or intreg can be used
-for censoring models.
+For the censored sample we can do maximum likelihood estimation in Stata using tobit or intreg.
 
 Both this likelihood and the truncated one in @eq-censored-4 lean on the
 normal, homoskedastic latent error far more than a linear regression does.
@@ -280,12 +273,7 @@ consistent.
 One thing to note in Heckman model is that in many situations, $\hat \lambda$ is believed to be highly collinear with ${\symbf{X_t}}$, if ${\symbf{W_t}}$ is the same as ${\symbf{X_t}}$.  However, the model can still be estimated due to the nonlinearity of the model.  Nevertheless, it becomes a regular practice to require ${\symbf{W_t}}$ contains at least one extra variable than ${\symbf{X_t}}$, which is sometimes called exclusion restriction.  In many situations, ${\symbf{W_t}}$ contains all ${\symbf{X_t}}$ variables, and at least one more variable.  The reason to include all the ${\symbf{X_t}}$ variables is more mundane than it is often made to sound: whatever plausibly affects selection belongs in the selection equation, and the determinants of the outcome usually do.  What identification turns on is the other direction -- at least one variable in ${\symbf{W_t}}$ kept *out* of ${\symbf{X_t}}$, affecting selection but not the outcome.  Without such an exclusion, $\hat\lambda$ is a nonlinear function of the same ${\symbf{X_t}}$'s and identification rests entirely on that nonlinearity.
 
 
-In Stata, heckman is the command to do sample selection models.  It
-has options to do a Heckman two-step estimation or MLE estimation.
-MLE is usually preferred, on the understanding that its efficiency advantage holds
-*if* the joint normality it assumes is right.  The two-step estimator is less
-efficient but leans less heavily on the full likelihood, which makes it easier to
-diagnose when the specification is in doubt.
+In Stata we can use heckman to do either MLE or the two-step estimation. Which one should we use? Usually we prefer MLE since we gain in efficiency *if* the joint normal model is correctly specified. With the two-step procedure we rely less on the full likelihood and can look at the two regressions separately to see where we might have a specification problem.
 
 ## Switching Regression (Treatment-Effects Model)
 
@@ -358,6 +346,6 @@ is MLE.
 
 ## Summary
 
-Truncation drops units outside a threshold. Censoring keeps them but reports only that the outcome lies beyond a known threshold. Sample selection leaves the outcome missing for units chosen by a separate process. Truncating or censoring the outcome generally changes its conditional mean. In the selection model, the observed-sample slope remains consistent if the wage disturbance has conditional mean zero given the regressors and participation. Selection on education alone can change who appears in the sample while preserving that slope. Truncated regression and Tobit fix the first two by maximum likelihood under normal errors.
+Let’s go back to the income example. If we drop all people with income below \$20,000, we have truncation. If we keep them and know only that their income is below \$20,000, we have censoring. In either case we generally change the conditional mean of income given education. With normal homoscedastic errors we can estimate the original equation by maximum likelihood using truncated regression in the first case and Tobit in the second. Suppose instead we have wage information only for people who work. We can still estimate the slope consistently by OLS for the workers if the wage error has mean zero given the regressors and participation. This can happen, for example, if selection depends only on education and the wage error has mean zero given education.
 
-For selection, the Heckman model adds a selection equation whose error is correlated with the outcome error. It can be estimated by MLE, or in two steps with a probit followed by OLS that includes the inverse Mills ratio. The two-step version is less efficient but relies less on the full likelihood. It is fragile when the selection equation has no variable excluded from the outcome equation. When the outcome is observed in both regimes, the problem becomes an endogenous treatment-effects model. Its fuller form, the Roy switching regression, lets every coefficient differ by regime.
+In the Heckman model we allow the errors in the participation and wage equations to be correlated. We can estimate the two equations jointly by MLE. Or we can run a probit for participation, calculate the inverse Mills ratio and include it in the OLS wage regression. We lose some efficiency doing it in two steps but rely less on the full likelihood. We may have difficulty with this procedure if every variable in the probit also appears in the wage equation. If we observe the outcome in both groups we have an endogenous treatment effects model. In the Roy switching regression we can have a different set of coefficients for each group.

@@ -2,9 +2,9 @@
 
 ## Introduction
 
-Since heteroscedasticity and serial correlation affect both linear
-and nonlinear regression models in the same way, there is no harm
-in limiting our attention to the simpler linear case.
+We can have heteroscedasticity and serial correlation
+in both linear and nonlinear regressions. Let’s
+look at the linear regression model first.
 
 $$
 {\symbf{y=X\beta+u, \quad {E} (u)=0, \quad {E} (u u')=\Omega,
@@ -106,7 +106,7 @@ A typical FGLS procedure has three steps. First, run OLS and obtain the residual
   regressors when $\rho$ is near 1 -- not because that row is weighted heavily,
   but because the others are weighted lightly. Prefer Prais-Winsten.
 
-Third, run OLS on the transformed data. Under the usual exogeneity, rank and moment conditions, a correctly specified covariance model and a consistent estimate of its parameters give FGLS the same limiting distribution as GLS when the estimated weights have negligible first-order error. With a misspecified covariance model, we must check the weighted moment conditions for consistency and compare the resulting variance with the GLS bound. Estimating the weights from the same data can introduce finite-sample bias.
+Third, we run OLS on the transformed data. In GLS we know the weights. In FGLS we estimate them, often from the same observations we use in the regression. This can introduce some bias in a finite sample. Suppose we have the usual exogeneity, rank and moment conditions. If we specify the covariance model correctly, estimate its parameters consistently and the estimation of the weights has negligible first-order effect, we get the same limiting distribution as with GLS. If we misspecify the covariance model we have to check the weighted moment conditions for consistency and compare the asymptotic variance with the GLS bound.
 
 ## Efficiency of GLS
 
@@ -168,13 +168,7 @@ afterward with a robust variance estimate.
 
 The tradeoff turns on how well ${\symbf{\Omega}}$ can be modeled:
 
-When the error structure is well understood --- for example,
-heteroscedasticity that follows a known function of observables, or
-AR(1) serial correlation whose form is dictated by the data
-generating process --- FGLS can deliver substantial efficiency gains.
-The gain depends on the design as well as the variances. In a regression
-on group indicators alone, any positive weights constant within each group
-give the same group means, even when the groups have different variances.
+How much do we gain by weighting? Suppose we regress earnings on a set of group indicators and nothing else. Give everybody in a group the same positive weight. To get the weighted mean we multiply the sum of earnings and the number of persons in the group by the same weight. It cancels. We get the same group means even if the variances differ considerably. With other regressors we may gain a good deal from FGLS if, for example, we know how the variance depends on the regressors or the way the data are generated implies an AR(1) error.
 
 When the error structure is unknown or hard to model correctly,
 FGLS carries a specification risk.  If ${\symbf{\hat\Omega}}$ is

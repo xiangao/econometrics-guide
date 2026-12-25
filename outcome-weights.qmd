@@ -24,7 +24,7 @@ The previous chapter groups $\tilde V_i$ with $V_i$ and writes $\hat\beta$ as a 
 
 $$ \hat\beta = \sum_{i=1}^n \omega_i y_i, \qquad \omega_i = \frac{\tilde V_i}{\sum_{j=1}^n \tilde V_j^2}. $$ {#eq-omega}
 
-@eq-omega is the same algebra rearranged, but a different object from the effect weights.
+In @eq-omega we weight each person’s observed outcome. In the last chapter we weighted each person’s treatment effect.
 
 | | Weights on outcomes $\omega_i$ | Weights on effects $w_i$ |
 |---|---|---|
@@ -76,7 +76,7 @@ The printed sums confirm @eq-omega: the weights split at $\bar x$ into a positiv
 
 But the figure shows more. Split the points at $\bar x$, weight each side by $|d_i|$, and take its centroid — the two large dots. **The segment joining them has slope $\hat\beta$:** the OLS slope is the rise over run between the low-$x$ and high-$x$ weighted centres.
 
-The dashed fit shares that slope, shifted through the grand mean, so the two coincide only when the sides balance. This collapse to two points falls out of the slope formula.
+Draw a parallel line through the sample means of the two variables. We get the dashed regression line. The lines coincide only if the line joining the dots goes through these means. We can see why from the slope formula.
 
 ### Why it collapses to two points
 
@@ -155,7 +155,7 @@ The outcome reading has one advantage the effect reading lacks: it survives leav
 
 The OLS outcome weights (@eq-omega) followed from one fact: in the FWL numerator $\sum_i \tilde V_i y_i$, the outcome $y_i$ appears once, linearly, so $\hat\beta = \sum_i \omega_i y_i$ with $\omega_i = \tilde V_i / \sum_j \tilde V_j^2$. The same fact holds whenever the outcome model is a *smoother* — a map $\hat{\boldsymbol m} = \boldsymbol S \boldsymbol Y$ that is linear in the training outcomes. Substituting $\boldsymbol S \boldsymbol Y$ for $\hat{\boldsymbol m}$ keeps $\boldsymbol Y$ linear in the numerator, and reading off its coefficient gives $\boldsymbol\omega$. We carry this out for PLR and AIPW.
 
-*PLR.* Take the partially-linear estimator (the R-learner behind the causal forest). It is FWL with the projections done by a flexible learner: residualise treatment and outcome on the covariates, then regress one residual on the other,
+*PLR.* We can do FWL with a flexible method of predicting treatment and outcome from the covariates. This is the residualization used in the R-learner underlying the causal forest. In the partially linear regression we regress the outcome residual on the treatment residual and get
 
 $$ \hat\tau = \frac{\sum_i (D_i - \hat e_i)(Y_i - \hat m_i)}{\sum_i (D_i - \hat e_i)^2}, $$ {#eq-outcome-weights-6}
 
@@ -242,7 +242,7 @@ Second, the weights still reproduce each estimate exactly and sum to zero overal
 
 That divergence shows what the representation is for. In Knaus's [-@knaus-2024] framing $\boldsymbol\omega$ does three things: it puts OLS, IPW, AIPW, DML, and the causal forest on **one footing** ($\boldsymbol\omega' \boldsymbol Y$); it **characterises the target population** each reports — the PLR-versus-AIPW gap above; and it **checks covariate balance** via `cobalt`, flagging when weights break a property usually assumed — the sum-to-$\pm 1$ within treated and control groups that PLR violates here.
 
-The formulas take a few lines to check against the package:
+We can check our calculation by comparing it with what we get from the package.
 
 ```{r}
 n  <- length(Y)
@@ -279,7 +279,7 @@ mtab(uses, 3)
 
 Raw, the groups are badly imbalanced — the largest covariate SMD is $1.11$, since treatment was tied to $X_1$. Both weightings pull it down to near zero ($0.03$ for PLR, $0.09$ for AIPW): each balances the covariates, which for a causal forest you could not otherwise check.
 
-They differ on extrapolation. PLR carries 21 wrong-sign controls — it leans slightly off common support — while AIPW carries none. Neither is disqualifying here; the point is that balance and extrapolation are now *checkable*, on estimators that never exposed a weighting.
+Notice that 21 controls get positive weights with PLR and none with AIPW. We have some extrapolation with PLR. We needn’t rule out either estimate on this account. Once we calculate the implied weights both balance and extrapolation are *checkable*.
 
 ## The DiD setting
 
@@ -310,7 +310,7 @@ vtab(c(`$\\hat\\beta$ (lm)` = coef(lm(y ~ d))[["d"]], `$\\bar y_1 - \\bar y_0$` 
 
 The estimate equals $\bar y_1 - \bar y_0$, and no weight carries the wrong sign — the off-diagonal count is zero.
 
-**Simulation — 2×2 difference-in-differences.** Add a period and interact it with the group, and the design has four cells. Each collapses to its mean, and the interaction coefficient is their double contrast,
+**Simulation — 2×2 difference-in-differences.** With two groups and two periods we have four cell means. If we regress the outcome on a constant, the group and period dummies and their interaction, the coefficient of the interaction is
 
 $$ \widehat{\text{DiD}} = (\bar y_{T,\text{post}} - \bar y_{T,\text{pre}}) - (\bar y_{C,\text{post}} - \bar y_{C,\text{pre}}). $$ {#eq-outcome-weights-11}
 
@@ -427,7 +427,7 @@ The wrong-sign diagnostic in a panel is by observation $(i, t)$, not by unit. In
 
 ### Synthetic difference-in-differences: a rank-one weighting
 
-Synthetic difference-in-differences is a weighted two-way fixed effects regression, from @arkhangelsky-2021-sdid. The estimators so far imply their weights. This one chooses them:
+So far we have taken an estimator and figured out the weights. In synthetic difference-in-differences, @arkhangelsky-2021-sdid choose the weights and then run a weighted two-way fixed effects regression.
 
 $$ (\hat\tau, \hat\mu, \hat\alpha, \hat\beta) = \arg\min \sum_{i}\sum_{t} \big(Y_{it} - \mu - \alpha_i - \beta_t - W_{it}\tau\big)^2\, \omega_i \lambda_t. $$ {#eq-outcome-weights-12}
 
@@ -439,7 +439,7 @@ $$ \hat\tau = \sum_i \sum_t \omega_{it}\, Y_{it}, \qquad \omega_{it} = u_i \, v_
 
 In words, the weight on a cell is a unit part times a time part. Collect the weights into an $N \times T$ matrix $\boldsymbol\Omega$, one entry per cell. Then @eq-outcome-weights-13 reads $\boldsymbol\Omega = \boldsymbol u \boldsymbol v'$, an outer product, and a matrix of that form has **rank one**. Every row is a multiple of every other row. So each unit carries the same weight profile over time, scaled by its own $u_i$, and each period weights the units in the same pattern, scaled by its own $v_t$. There is no unit-by-period interaction in the weights.
 
-That product structure is what makes this a difference-in-differences. A double difference contrasts units and contrasts periods, and multiplying the two contrasts gives a rank-one weighting. We come back to the rank below, where it separates the block designs from the staggered ones.
+We take a difference over time for each unit and then a difference between groups. So we multiply the two weights and get a matrix of rank one. We will compare this with staggered adoption below.
 
 Multiply @eq-outcome-weights-13 out and we get the $2 \times 2$ of @eq-outcome-weights-11 with two of its four averages reweighted, the control average by $\omega$ and the pre-period average by $\lambda$:
 
@@ -522,7 +522,7 @@ Only $23$ of the $40$ controls get any weight, and the effective count is $14.6$
 
 A larger effective size is not automatically better, and it is worth seeing why. By Cauchy–Schwarz, $\sum_i \omega_i^2 \ge 1/N_0$ with equality only when every weight equals $1/N_0$, so the effective size reaches $N_0$ exactly when the weighting is uniform — that is, when no reweighting has happened. Matching the treated path requires tilting toward the controls that resemble it, and any tilt lowers the effective size. The two things we want pull against each other, and the effective count is the price paid for the match rather than a score to be maximised. The one case where both arrive together is when the treated path already equals the unweighted control average, and then there was nothing to reweight for.
 
-Synthetic difference-in-differences prices that trade-off explicitly, which is why the effective count is the number to read. Its weights minimise not the pre-period fit alone but
+Where does the effective sample size come into the calculation? In synthetic difference-in-differences we add a penalty to the pre-treatment fit error and minimize
 
 $$ (\text{pre-period fit error}) \; + \; \zeta^2 \sum_i \omega_i^2 , $$ {#eq-sdid-penalty}
 

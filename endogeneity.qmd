@@ -319,12 +319,7 @@ as their own instruments, the total number of instruments must be at
 least the total number of regressors.)  If $l_e=k_e$ we have
 exact-identification.  If $l_e>k_e$, we have over-identification.
 
-Additional valid instruments that carry independent information can improve
-asymptotic precision under a suitable weighting scheme.  The gain is not
-automatic: a redundant instrument adds nothing, a weak one need not help, and a
-large number of instruments worsens finite-sample behaviour even when every one
-of them is valid.  The other advantage of over-identification is that
-over-identification tests can be done to test the adequacy of instruments.
+Do we gain anything by having an extra valid instrument? With appropriate weighting we can gain in asymptotic efficiency if the instrument gives us additional information. We gain nothing if it is redundant and may gain very little if it is weak. In finite samples we can do worse by using too many instruments even if they are all valid. We can also test the overidentifying restrictions.
 
 Under the null hypothesis that all the instruments are uncorrelated
 with the error term, an LM statistic  $N \times R^2$ conforms to
@@ -346,16 +341,7 @@ $\chi^2 (r)$ distribution, $r=l_e-k_e$, the number of excess instruments,
  moment condition failed.  A passing $J$ is the absence of one particular kind
  of evidence against the instruments, not evidence for them.
 
- What the J test or Sargan's test does is to test the whole set of
- instruments being exogenous or not.  There is another test for
- testing exogeneity for a subset of instruments.  It's call a C test
- or a difference-in-Sargan test.  The idea is to calculate the
- difference between two Sargan's statistics (or Hansen's J in GMM
- setting); one is with the whole set of instruments, the other one
- without the suspected instruments.  The null is that the suspect
- instruments are exogenous; or orthogonal to the error term.
- Obviously to conduct the C test, we'll have to have at least one
- extra instrument more than the number of endogenous variables.
+ With Sargan’s test or Hansen’s J we test the restrictions jointly. Suppose we have one endogenous variable and two excluded instruments. We are quite comfortable with the first instrument but have some doubt about the second one. We can use a C test, also called a difference-in-Sargan test. In general we calculate Sargan’s statistic using all the instruments and subtract the one we get after dropping the instruments in question. In GMM we use Hansen’s J. We test the null hypothesis that the instruments we dropped are orthogonal to the error. We need at least one extra instrument and the ones we keep must still identify the equation.
 
  To understand it better, we look at how to implement Sargan's test
  manually: For the 2SLS estimator, the test statistic is Sargan's
@@ -383,14 +369,11 @@ $\chi^2 (r)$ distribution, $r=l_e-k_e$, the number of excess instruments,
 
 ### Implementation in Stata
 
-In Stata, there are different ways to do over-identification test,
-ivreg2 reports a comprehensive set of tests; overid command does the
-over-identification test after the ivreg command.
+In Stata we can use overid after ivreg to test the overidentifying restrictions. We can also use ivreg2 to get a number of tests.
 
-  ivreg2 with   gmm option returns J test; it reports
-Sargan's test without this option.
+  With the usual homoskedastic 2SLS specification we get Sargan’s test. With robust two-step GMM we get Hansen’s J.
 
-  ivreg2 also reports the C test statistic, with ortho().  If the C test rejects and the J test without the suspect instruments does not, the evidence points at the suspect instruments -- conditional on the retained ones being valid.  That condition does real work: a difference test cannot tell an invalid suspect from an invalid maintained instrument, so it locates the problem only when the maintained set is sound.
+  We can specify ortho() in ivreg2 to get the C statistic. In our example with two excluded instruments, dropping the second one leaves us with one instrument for one endogenous variable. We have no overidentifying restriction left to test. If we reject, we would question the second instrument provided the first one is valid. We cannot tell from the test which one is wrong. If we still have extra instruments after dropping the ones in question, we can also do the J test on the remaining set. Failure to reject this second test does not establish their validity.
 
 
 
@@ -619,6 +602,6 @@ in the [Causal Econometrics Guide](https://xiangao.github.io/causal_econometrics
 
 ## Summary
 
-A regressor is endogenous when it is correlated with the error, and then OLS is biased and inconsistent. Instrumental variables use variables that are uncorrelated with the error and predict the regressor. 2SLS projects the regressors onto the instruments and regresses the outcome on the projection. The control function adds the first-stage residual to the regression and gives the same coefficients. Its coefficient on the residual is the Durbin-Wu-Hausman test of exogeneity, which is only as good as the instruments behind it.
+Suppose we omit ability from the wage equation and ability is correlated with schooling. Schooling is then correlated with the error. We have an endogenous regressor and OLS is biased and inconsistent. We need an instrument that helps explain schooling and is uncorrelated with the error. In 2SLS we regress schooling on all the instruments including the exogenous variables. We replace schooling by its fitted value in the wage equation. Or we can keep schooling and add the residual from the first regression. This is the control function method. We get the same coefficients on the original regressors. Testing whether the coefficient on the residual is zero gives us the Durbin-Wu-Hausman test for exogeneity. We have to assume the instruments are valid.
 
 Identification needs at least as many excluded instruments as endogenous regressors. With more, the Sargan or Hansen $J$ test checks the overidentifying restrictions jointly. It cannot certify the instruments, because it has no power against a violation they all share. Weak instruments make IV biased toward OLS, with nonstandard distributions. The conditional likelihood-ratio test and Anderson-Rubin intervals stay valid when instruments are weak, and a first-stage $F$ is only a rough screen. With a binary instrument and binary treatment, the Wald ratio identifies the average effect for compliers under relevance, independence, exclusion and monotonicity.

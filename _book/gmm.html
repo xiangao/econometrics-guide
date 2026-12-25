@@ -347,14 +347,14 @@ window.Quarto = {
 <p>The expectation <span class="math inline">\({{\mathrm{E}}}(Y^r)\)</span> for any <span class="math inline">\(r=1,2, \dots\)</span> is called the <span class="math inline">\(r^{th}\)</span> (raw) moment of <span class="math inline">\(Y\)</span>. The expectation <span class="math inline">\({{\mathrm{E}}} [(Y-{{\mathrm{  E}}}(Y))^r]\)</span> is called the <span class="math inline">\(r^{th}\)</span> centered moment of <span class="math inline">\(Y\)</span>.</p>
 <p>The mean is the first raw moment.</p>
 <p>The variance is the second centered moment.</p>
-<p>The third centered moment measures the skewness of the distribution.</p>
-<p>The fourth centered moment measures the kurtosis of the distribution. Interpreted as a measure of “fatness of tails”.</p>
+<p>We divide the third centered moment by the cube of the standard deviation to get the skewness.</p>
+<p>For kurtosis we use the fourth centered moment. A large deviation from the mean gets considerable weight when we raise it to the fourth power. This is why we often relate kurtosis to the “fatness of tails”.</p>
 <p>The standardized kurtosis is <span id="eq-gmm-14"><span class="math display">\[k=\frac{E[(Y-E(Y))^4]}{E[(Y-E(Y))^2]^2}. \tag{5.14}\]</span></span></p>
 <p>For a normal distribution, <span class="math inline">\(k=3.\)</span></p>
 <p>For a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(v &gt; 4\)</span> degrees of freedom, <span class="math inline">\(k=3+6/(v-4) &gt; 3\)</span>, i.e., the <span class="math inline">\(t\)</span> distribution has fatter tails than a normal distribution (the excess kurtosis <span class="math inline">\(6/(v-4)\)</span> shrinks toward 0 as <span class="math inline">\(v\)</span> grows).</p>
-<p>The distribution function of a random variable captures all information about the random variable. If the moment generating function exists in a neighborhood of zero, the full set of moments also determines the distribution (without such a condition this can fail: the lognormal distribution is not determined by its moments).</p>
-<p>This matters directly for GMM: GMM only ever matches a finite set of moment conditions, and if the underlying distribution is not uniquely pinned down by its (even infinite) sequence of moments, then no amount of moment-matching – however many moment conditions we add – can recover the full data-generating distribution. This is precisely the sense in which GMM asks for less than MLE: MLE assumes we know the full distributional family and estimates its parameters (recovering the whole distribution when correctly specified), while GMM only requires correctly specified moment conditions and only ever identifies the parameters entering those moments, not the full distribution. When the distributional assumption behind MLE is correct, MLE is efficient and gives you more (the whole distribution); when it is not, GMM’s weaker requirements make it more robust.</p>
-<p>This distinction underlies the relative strengths and weaknesses of ML and GMM.</p>
+<p>Suppose we know the distribution function. We can calculate all the moments that exist. Can we go the other way? If the moment generating function exists in a neighborhood of zero, the answer is yes, provided we know all the moments. For the lognormal distribution we can find another distribution with exactly the same moments.</p>
+<p>In a regression we may only be interested in the slope. Suppose we have one endogenous regressor and one valid instrument correlated with it. As we saw above, we can estimate the slope without specifying the distribution of the error. In GMM we specify a finite number of moment conditions. We have to check that they hold and that they identify the parameters we want to estimate. Even adding all the power moments in the lognormal example would leave us with more than one distribution.</p>
+<p>For ML we specify a family of distributions. If we specify it correctly, under the usual regularity conditions we get an efficient estimator and can estimate the whole distribution. If we get it wrong we may still have valid moment conditions for GMM.</p>
 </section><section id="gmm" class="level2" data-number="5.5"><h2 data-number="5.5" class="anchored" data-anchor-id="gmm">
 <span class="header-section-number">5.5</span> GMM</h2>
 <p>The statistical model takes the general form <span id="eq-gmm-15"><span class="math display">\[
@@ -514,7 +514,7 @@ F-statistic: 1.489e+04 on 1 and 9998 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </section><section id="overidentification-the-weighting-matrix-and-the-j-test" class="level3" data-number="5.5.2"><h3 data-number="5.5.2" class="anchored" data-anchor-id="overidentification-the-weighting-matrix-and-the-j-test">
 <span class="header-section-number">5.5.2</span> Overidentification, the weighting matrix, and the <span class="math inline">\(J\)</span> test</h3>
-<p>The example above cannot show what GMM adds, because it is just-identified. One instrument for one endogenous regressor leaves nothing for the weighting matrix to do and no overidentifying restriction to test. We add a second instrument. For an efficiency gain, the change in weights must also change how the estimator combines the moments to first order. In this example we make the error variance depend on just one of the two instruments.</p>
+<p>With one instrument for one endogenous regressor we could set the sample moment equal to zero. What weight we gave it made no difference. Nor could we test an overidentifying restriction. Let’s add a second instrument and let the error variance depend on the first one only. To gain in efficiency we need the change in weights to change the combination of the two moments to first order.</p>
 <p>The design keeps <span class="math inline">\(y = x + z + u\)</span> with <span class="math inline">\(z\)</span> omitted from the regression, so the composite error is <span class="math inline">\(z+u\)</span> and <span class="math inline">\(x\)</span> is endogenous through its correlation with <span class="math inline">\(z\)</span>. There are now two instruments. Both <span class="math inline">\(w_1\)</span> and <span class="math inline">\(w_2\)</span> correlate <span class="math inline">\(0.5\)</span> with <span class="math inline">\(x\)</span> and <span class="math inline">\(0.2\)</span> with each other, and neither correlates with <span class="math inline">\(z\)</span>, so both are valid. The error is drawn with standard deviation <span class="math inline">\(\exp(0.8 w_1)\)</span>, which leaves <span class="math inline">\(E[u \mid w]=0\)</span> intact. Here <span class="math inline">\(w_1\)</span> and <span class="math inline">\(w_2\)</span> predict <span class="math inline">\(x\)</span> equally well, but large positive values of <span class="math inline">\(w_1\)</span> give especially noisy observations. The true coefficient on <span class="math inline">\(x\)</span> is <span class="math inline">\(1\)</span>.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">66</span><span class="op">)</span></span>
@@ -650,7 +650,7 @@ E[X_i(Y_i-\beta_0-\beta_1X_i)]=0
 <p>Note there are no assumptions that <span class="math inline">\(u_i\)</span> is homoscedastic, not autocorrelated or normally distributed. These properties affect the statistical properties of the GMM estimator, not its definition.</p>
 </section></section><section id="summary" class="level2" data-number="5.7"><h2 data-number="5.7" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">5.7</span> Summary</h2>
-<p>The method of moments matches sample moments to population restrictions. GMM minimizes a weighted quadratic form in the sample moments. With valid moments, full rank and nonsingular moment covariance, weighting by the inverse covariance attains the efficiency bound for those moments. Under iid sampling, conditional homoskedasticity guarantees that 2SLS attains it too. Some heteroskedastic designs give the same result. GMM allows us to leave the rest of the distribution unspecified.</p>
+<p>In the method of moments we equate sample moments to their population counterparts. If we have more equations than unknowns we may have no solution. In GMM we minimize a weighted quadratic form in the sample moments. With valid moments, full rank and a nonsingular covariance matrix, its inverse gives us the efficient weighting matrix for these moments. With iid observations and conditional homoskedasticity, 2SLS is already efficient for the IV moments. We saw that we can get the same result with heteroskedasticity. We did not have to specify the rest of the distribution.</p>
 <p>In the just-identified example, GMM and 2SLS coincide and the weighting does not matter. With two instruments and heteroskedastic errors, two-step GMM gives 0.989 against a true 1, with a slightly smaller standard error than robust 2SLS. The <span class="math inline">\(J\)</span> test then has content. It is 1.65 (<span class="math inline">\(p = 0.20\)</span>) with valid instruments and 143 when one instrument is made invalid. It cannot say which instrument is at fault, and it has no power when all instruments share the same violation.</p>
 
 
@@ -1221,43 +1221,43 @@ E[X_i(Y_i-\beta_0-\beta_1X_i)]=0
 <span id="cb20-104"><a href="#cb20-104" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-105"><a href="#cb20-105" aria-hidden="true" tabindex="-1"></a>The variance is the second centered moment.</span>
 <span id="cb20-106"><a href="#cb20-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-107"><a href="#cb20-107" aria-hidden="true" tabindex="-1"></a>The third centered moment measures the skewness of the</span>
-<span id="cb20-108"><a href="#cb20-108" aria-hidden="true" tabindex="-1"></a>distribution.</span>
+<span id="cb20-107"><a href="#cb20-107" aria-hidden="true" tabindex="-1"></a>We divide the third centered moment by the cube</span>
+<span id="cb20-108"><a href="#cb20-108" aria-hidden="true" tabindex="-1"></a>of the standard deviation to get the skewness.</span>
 <span id="cb20-109"><a href="#cb20-109" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-110"><a href="#cb20-110" aria-hidden="true" tabindex="-1"></a>The fourth centered moment measures the kurtosis of the</span>
-<span id="cb20-111"><a href="#cb20-111" aria-hidden="true" tabindex="-1"></a>distribution.  Interpreted as a measure of "fatness of tails".</span>
-<span id="cb20-112"><a href="#cb20-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-113"><a href="#cb20-113" aria-hidden="true" tabindex="-1"></a>The standardized kurtosis is</span>
-<span id="cb20-114"><a href="#cb20-114" aria-hidden="true" tabindex="-1"></a>$$k=\frac{E<span class="co">[</span><span class="ot">(Y-E(Y))^4</span><span class="co">]</span>}{E<span class="co">[</span><span class="ot">(Y-E(Y))^2</span><span class="co">]</span>^2}.$$ {#eq-gmm-14}</span>
-<span id="cb20-115"><a href="#cb20-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-116"><a href="#cb20-116" aria-hidden="true" tabindex="-1"></a>For a normal distribution, $k=3.$</span>
-<span id="cb20-117"><a href="#cb20-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-118"><a href="#cb20-118" aria-hidden="true" tabindex="-1"></a>For a $t$ distribution with $v &gt; 4$ degrees of freedom,</span>
-<span id="cb20-119"><a href="#cb20-119" aria-hidden="true" tabindex="-1"></a>$k=3+6/(v-4) &gt; 3$, i.e., the $t$ distribution has fatter tails</span>
-<span id="cb20-120"><a href="#cb20-120" aria-hidden="true" tabindex="-1"></a>than a normal distribution (the excess kurtosis $6/(v-4)$ shrinks toward 0 as $v$ grows).</span>
-<span id="cb20-121"><a href="#cb20-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-122"><a href="#cb20-122" aria-hidden="true" tabindex="-1"></a>The distribution function of a random variable captures all</span>
-<span id="cb20-123"><a href="#cb20-123" aria-hidden="true" tabindex="-1"></a>information about the random variable.  If the moment generating</span>
-<span id="cb20-124"><a href="#cb20-124" aria-hidden="true" tabindex="-1"></a>function exists in a neighborhood of zero, the full set of moments</span>
-<span id="cb20-125"><a href="#cb20-125" aria-hidden="true" tabindex="-1"></a>also determines the distribution (without such a condition this can</span>
-<span id="cb20-126"><a href="#cb20-126" aria-hidden="true" tabindex="-1"></a>fail: the lognormal distribution is not determined by its moments).</span>
-<span id="cb20-127"><a href="#cb20-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-128"><a href="#cb20-128" aria-hidden="true" tabindex="-1"></a>This matters directly for GMM: GMM only ever matches a finite set of</span>
-<span id="cb20-129"><a href="#cb20-129" aria-hidden="true" tabindex="-1"></a>moment conditions, and if the underlying distribution is not uniquely</span>
-<span id="cb20-130"><a href="#cb20-130" aria-hidden="true" tabindex="-1"></a>pinned down by its (even infinite) sequence of moments, then no amount</span>
-<span id="cb20-131"><a href="#cb20-131" aria-hidden="true" tabindex="-1"></a>of moment-matching -- however many moment conditions we add -- can</span>
-<span id="cb20-132"><a href="#cb20-132" aria-hidden="true" tabindex="-1"></a>recover the full data-generating distribution. This is precisely the</span>
-<span id="cb20-133"><a href="#cb20-133" aria-hidden="true" tabindex="-1"></a>sense in which GMM asks for less than MLE: MLE assumes we know the</span>
-<span id="cb20-134"><a href="#cb20-134" aria-hidden="true" tabindex="-1"></a>full distributional family and estimates its parameters (recovering</span>
-<span id="cb20-135"><a href="#cb20-135" aria-hidden="true" tabindex="-1"></a>the whole distribution when correctly specified), while GMM only</span>
-<span id="cb20-136"><a href="#cb20-136" aria-hidden="true" tabindex="-1"></a>requires correctly specified moment conditions and only ever identifies</span>
-<span id="cb20-137"><a href="#cb20-137" aria-hidden="true" tabindex="-1"></a>the parameters entering those moments, not the full distribution. When</span>
-<span id="cb20-138"><a href="#cb20-138" aria-hidden="true" tabindex="-1"></a>the distributional assumption behind MLE is correct, MLE is efficient</span>
-<span id="cb20-139"><a href="#cb20-139" aria-hidden="true" tabindex="-1"></a>and gives you more (the whole distribution); when it is not, GMM's</span>
-<span id="cb20-140"><a href="#cb20-140" aria-hidden="true" tabindex="-1"></a>weaker requirements make it more robust.</span>
-<span id="cb20-141"><a href="#cb20-141" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-142"><a href="#cb20-142" aria-hidden="true" tabindex="-1"></a>This distinction underlies the relative strengths and weaknesses</span>
-<span id="cb20-143"><a href="#cb20-143" aria-hidden="true" tabindex="-1"></a>of ML and GMM.</span>
+<span id="cb20-110"><a href="#cb20-110" aria-hidden="true" tabindex="-1"></a>For kurtosis we use the fourth centered moment. A large deviation from</span>
+<span id="cb20-111"><a href="#cb20-111" aria-hidden="true" tabindex="-1"></a>the mean gets considerable weight when we raise it to the fourth</span>
+<span id="cb20-112"><a href="#cb20-112" aria-hidden="true" tabindex="-1"></a>power. This is why we often relate kurtosis to the “fatness of tails”.</span>
+<span id="cb20-113"><a href="#cb20-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-114"><a href="#cb20-114" aria-hidden="true" tabindex="-1"></a>The standardized kurtosis is</span>
+<span id="cb20-115"><a href="#cb20-115" aria-hidden="true" tabindex="-1"></a>$$k=\frac{E<span class="co">[</span><span class="ot">(Y-E(Y))^4</span><span class="co">]</span>}{E<span class="co">[</span><span class="ot">(Y-E(Y))^2</span><span class="co">]</span>^2}.$$ {#eq-gmm-14}</span>
+<span id="cb20-116"><a href="#cb20-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-117"><a href="#cb20-117" aria-hidden="true" tabindex="-1"></a>For a normal distribution, $k=3.$</span>
+<span id="cb20-118"><a href="#cb20-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-119"><a href="#cb20-119" aria-hidden="true" tabindex="-1"></a>For a $t$ distribution with $v &gt; 4$ degrees of freedom,</span>
+<span id="cb20-120"><a href="#cb20-120" aria-hidden="true" tabindex="-1"></a>$k=3+6/(v-4) &gt; 3$, i.e., the $t$ distribution has fatter tails</span>
+<span id="cb20-121"><a href="#cb20-121" aria-hidden="true" tabindex="-1"></a>than a normal distribution (the excess kurtosis $6/(v-4)$ shrinks toward 0 as $v$ grows).</span>
+<span id="cb20-122"><a href="#cb20-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-123"><a href="#cb20-123" aria-hidden="true" tabindex="-1"></a>Suppose we know the distribution function. We can calculate all the</span>
+<span id="cb20-124"><a href="#cb20-124" aria-hidden="true" tabindex="-1"></a>moments that exist. Can we go the other way? If the moment generating</span>
+<span id="cb20-125"><a href="#cb20-125" aria-hidden="true" tabindex="-1"></a>function exists in a neighborhood of zero, the answer is yes,</span>
+<span id="cb20-126"><a href="#cb20-126" aria-hidden="true" tabindex="-1"></a>provided we know all the moments. For the lognormal distribution</span>
+<span id="cb20-127"><a href="#cb20-127" aria-hidden="true" tabindex="-1"></a>we can find another distribution with exactly the same moments.</span>
+<span id="cb20-128"><a href="#cb20-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-129"><a href="#cb20-129" aria-hidden="true" tabindex="-1"></a>In a regression we may only be interested in the</span>
+<span id="cb20-130"><a href="#cb20-130" aria-hidden="true" tabindex="-1"></a>slope. Suppose we have one endogenous regressor</span>
+<span id="cb20-131"><a href="#cb20-131" aria-hidden="true" tabindex="-1"></a>and one valid instrument correlated with it. As we</span>
+<span id="cb20-132"><a href="#cb20-132" aria-hidden="true" tabindex="-1"></a>saw above, we can estimate the slope without</span>
+<span id="cb20-133"><a href="#cb20-133" aria-hidden="true" tabindex="-1"></a>specifying the distribution of the error. In GMM</span>
+<span id="cb20-134"><a href="#cb20-134" aria-hidden="true" tabindex="-1"></a>we specify a finite number of moment conditions.</span>
+<span id="cb20-135"><a href="#cb20-135" aria-hidden="true" tabindex="-1"></a>We have to check that they hold and that they</span>
+<span id="cb20-136"><a href="#cb20-136" aria-hidden="true" tabindex="-1"></a>identify the parameters we want to estimate. Even</span>
+<span id="cb20-137"><a href="#cb20-137" aria-hidden="true" tabindex="-1"></a>adding all the power moments in the lognormal example</span>
+<span id="cb20-138"><a href="#cb20-138" aria-hidden="true" tabindex="-1"></a>would leave us with more than one distribution.</span>
+<span id="cb20-139"><a href="#cb20-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-140"><a href="#cb20-140" aria-hidden="true" tabindex="-1"></a>For ML we specify a family of distributions. If we specify it</span>
+<span id="cb20-141"><a href="#cb20-141" aria-hidden="true" tabindex="-1"></a>correctly, under the usual regularity conditions we get an</span>
+<span id="cb20-142"><a href="#cb20-142" aria-hidden="true" tabindex="-1"></a>efficient estimator and can estimate the whole distribution. If we</span>
+<span id="cb20-143"><a href="#cb20-143" aria-hidden="true" tabindex="-1"></a>get it wrong we may still have valid moment conditions for GMM.</span>
 <span id="cb20-144"><a href="#cb20-144" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-145"><a href="#cb20-145" aria-hidden="true" tabindex="-1"></a><span class="fu">## GMM</span></span>
 <span id="cb20-146"><a href="#cb20-146" aria-hidden="true" tabindex="-1"></a></span>
@@ -1400,210 +1400,205 @@ E[X_i(Y_i-\beta_0-\beta_1X_i)]=0
 <span id="cb20-287"><a href="#cb20-287" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-288"><a href="#cb20-288" aria-hidden="true" tabindex="-1"></a><span class="fu">### Overidentification, the weighting matrix, and the $J$ test</span></span>
 <span id="cb20-289"><a href="#cb20-289" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-290"><a href="#cb20-290" aria-hidden="true" tabindex="-1"></a>The example above cannot show what GMM adds, because it is just-identified.  One</span>
-<span id="cb20-291"><a href="#cb20-291" aria-hidden="true" tabindex="-1"></a>instrument for one endogenous regressor leaves nothing for the weighting matrix to</span>
-<span id="cb20-292"><a href="#cb20-292" aria-hidden="true" tabindex="-1"></a>do and no overidentifying restriction to test. We add a second instrument.</span>
-<span id="cb20-293"><a href="#cb20-293" aria-hidden="true" tabindex="-1"></a>For an efficiency gain, the change in weights must also change how the</span>
-<span id="cb20-294"><a href="#cb20-294" aria-hidden="true" tabindex="-1"></a>estimator combines the moments to first order. In this example we make the</span>
-<span id="cb20-295"><a href="#cb20-295" aria-hidden="true" tabindex="-1"></a>error variance depend on just one of the two instruments.</span>
-<span id="cb20-296"><a href="#cb20-296" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-297"><a href="#cb20-297" aria-hidden="true" tabindex="-1"></a>The design keeps $y = x + z + u$ with $z$ omitted from the regression, so the</span>
-<span id="cb20-298"><a href="#cb20-298" aria-hidden="true" tabindex="-1"></a>composite error is $z+u$ and $x$ is endogenous through its correlation with $z$.</span>
-<span id="cb20-299"><a href="#cb20-299" aria-hidden="true" tabindex="-1"></a>There are now two instruments.  Both $w_1$ and $w_2$ correlate $0.5$ with $x$ and</span>
-<span id="cb20-300"><a href="#cb20-300" aria-hidden="true" tabindex="-1"></a>$0.2$ with each other, and neither correlates with $z$, so both are valid.  The</span>
-<span id="cb20-301"><a href="#cb20-301" aria-hidden="true" tabindex="-1"></a>error is drawn with standard deviation $\exp(0.8 w_1)$, which leaves</span>
-<span id="cb20-302"><a href="#cb20-302" aria-hidden="true" tabindex="-1"></a>$E<span class="co">[</span><span class="ot">u \mid w</span><span class="co">]</span>=0$ intact. Here $w_1$ and $w_2$ predict $x$ equally well,</span>
-<span id="cb20-303"><a href="#cb20-303" aria-hidden="true" tabindex="-1"></a>but large positive values of $w_1$ give especially noisy observations.</span>
-<span id="cb20-304"><a href="#cb20-304" aria-hidden="true" tabindex="-1"></a>The true coefficient on $x$ is $1$.</span>
-<span id="cb20-305"><a href="#cb20-305" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-308"><a href="#cb20-308" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb20-309"><a href="#cb20-309" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">66</span>)</span>
-<span id="cb20-310"><a href="#cb20-310" aria-hidden="true" tabindex="-1"></a>nobs <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
-<span id="cb20-311"><a href="#cb20-311" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-312"><a href="#cb20-312" aria-hidden="true" tabindex="-1"></a><span class="co"># cor(x,z)=.6; cor(x,w1)=cor(x,w2)=.5; cor(z,w1)=cor(z,w2)=0; cor(w1,w2)=.2</span></span>
-<span id="cb20-313"><a href="#cb20-313" aria-hidden="true" tabindex="-1"></a>covarMat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,  .<span class="dv">6</span>, .<span class="dv">5</span>, .<span class="dv">5</span>,</span>
-<span id="cb20-314"><a href="#cb20-314" aria-hidden="true" tabindex="-1"></a>                     .<span class="dv">6</span>, <span class="dv">1</span>,  <span class="dv">0</span>,  <span class="dv">0</span>,</span>
-<span id="cb20-315"><a href="#cb20-315" aria-hidden="true" tabindex="-1"></a>                     .<span class="dv">5</span>, <span class="dv">0</span>,  <span class="dv">1</span>,  .<span class="dv">2</span>,</span>
-<span id="cb20-316"><a href="#cb20-316" aria-hidden="true" tabindex="-1"></a>                     .<span class="dv">5</span>, <span class="dv">0</span>,  .<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">4</span>)</span>
-<span id="cb20-317"><a href="#cb20-317" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">mvrnorm</span>(<span class="at">n =</span> nobs, <span class="at">mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">4</span>), <span class="at">Sigma =</span> covarMat))</span>
-<span id="cb20-318"><a href="#cb20-318" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(d) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"z"</span>, <span class="st">"w1"</span>, <span class="st">"w2"</span>)</span>
+<span id="cb20-290"><a href="#cb20-290" aria-hidden="true" tabindex="-1"></a>With one instrument for one endogenous regressor we could set the sample moment equal to zero. What weight we gave it made no difference. Nor could we test an overidentifying restriction. Let’s add a second instrument and let the error variance depend on the first one only. To gain in efficiency we need the change in weights to change the combination of the two moments to first order.</span>
+<span id="cb20-291"><a href="#cb20-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-292"><a href="#cb20-292" aria-hidden="true" tabindex="-1"></a>The design keeps $y = x + z + u$ with $z$ omitted from the regression, so the</span>
+<span id="cb20-293"><a href="#cb20-293" aria-hidden="true" tabindex="-1"></a>composite error is $z+u$ and $x$ is endogenous through its correlation with $z$.</span>
+<span id="cb20-294"><a href="#cb20-294" aria-hidden="true" tabindex="-1"></a>There are now two instruments.  Both $w_1$ and $w_2$ correlate $0.5$ with $x$ and</span>
+<span id="cb20-295"><a href="#cb20-295" aria-hidden="true" tabindex="-1"></a>$0.2$ with each other, and neither correlates with $z$, so both are valid.  The</span>
+<span id="cb20-296"><a href="#cb20-296" aria-hidden="true" tabindex="-1"></a>error is drawn with standard deviation $\exp(0.8 w_1)$, which leaves</span>
+<span id="cb20-297"><a href="#cb20-297" aria-hidden="true" tabindex="-1"></a>$E<span class="co">[</span><span class="ot">u \mid w</span><span class="co">]</span>=0$ intact. Here $w_1$ and $w_2$ predict $x$ equally well,</span>
+<span id="cb20-298"><a href="#cb20-298" aria-hidden="true" tabindex="-1"></a>but large positive values of $w_1$ give especially noisy observations.</span>
+<span id="cb20-299"><a href="#cb20-299" aria-hidden="true" tabindex="-1"></a>The true coefficient on $x$ is $1$.</span>
+<span id="cb20-300"><a href="#cb20-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-303"><a href="#cb20-303" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb20-304"><a href="#cb20-304" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">66</span>)</span>
+<span id="cb20-305"><a href="#cb20-305" aria-hidden="true" tabindex="-1"></a>nobs <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
+<span id="cb20-306"><a href="#cb20-306" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-307"><a href="#cb20-307" aria-hidden="true" tabindex="-1"></a><span class="co"># cor(x,z)=.6; cor(x,w1)=cor(x,w2)=.5; cor(z,w1)=cor(z,w2)=0; cor(w1,w2)=.2</span></span>
+<span id="cb20-308"><a href="#cb20-308" aria-hidden="true" tabindex="-1"></a>covarMat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,  .<span class="dv">6</span>, .<span class="dv">5</span>, .<span class="dv">5</span>,</span>
+<span id="cb20-309"><a href="#cb20-309" aria-hidden="true" tabindex="-1"></a>                     .<span class="dv">6</span>, <span class="dv">1</span>,  <span class="dv">0</span>,  <span class="dv">0</span>,</span>
+<span id="cb20-310"><a href="#cb20-310" aria-hidden="true" tabindex="-1"></a>                     .<span class="dv">5</span>, <span class="dv">0</span>,  <span class="dv">1</span>,  .<span class="dv">2</span>,</span>
+<span id="cb20-311"><a href="#cb20-311" aria-hidden="true" tabindex="-1"></a>                     .<span class="dv">5</span>, <span class="dv">0</span>,  .<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">4</span>)</span>
+<span id="cb20-312"><a href="#cb20-312" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">mvrnorm</span>(<span class="at">n =</span> nobs, <span class="at">mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">4</span>), <span class="at">Sigma =</span> covarMat))</span>
+<span id="cb20-313"><a href="#cb20-313" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(d) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"z"</span>, <span class="st">"w1"</span>, <span class="st">"w2"</span>)</span>
+<span id="cb20-314"><a href="#cb20-314" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-315"><a href="#cb20-315" aria-hidden="true" tabindex="-1"></a><span class="co"># the error variance depends on w1, so E[u|w] = 0 still holds but 2SLS is</span></span>
+<span id="cb20-316"><a href="#cb20-316" aria-hidden="true" tabindex="-1"></a><span class="co"># no longer the efficient GMM estimator</span></span>
+<span id="cb20-317"><a href="#cb20-317" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>u <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(nobs, <span class="dv">0</span>, <span class="fu">exp</span>(<span class="fl">0.8</span> <span class="sc">*</span> d<span class="sc">$</span>w1))</span>
+<span id="cb20-318"><a href="#cb20-318" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>y <span class="ot">&lt;-</span> d<span class="sc">$</span>x <span class="sc">+</span> d<span class="sc">$</span>z <span class="sc">+</span> d<span class="sc">$</span>u</span>
 <span id="cb20-319"><a href="#cb20-319" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-320"><a href="#cb20-320" aria-hidden="true" tabindex="-1"></a><span class="co"># the error variance depends on w1, so E[u|w] = 0 still holds but 2SLS is</span></span>
-<span id="cb20-321"><a href="#cb20-321" aria-hidden="true" tabindex="-1"></a><span class="co"># no longer the efficient GMM estimator</span></span>
-<span id="cb20-322"><a href="#cb20-322" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>u <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(nobs, <span class="dv">0</span>, <span class="fu">exp</span>(<span class="fl">0.8</span> <span class="sc">*</span> d<span class="sc">$</span>w1))</span>
-<span id="cb20-323"><a href="#cb20-323" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>y <span class="ot">&lt;-</span> d<span class="sc">$</span>x <span class="sc">+</span> d<span class="sc">$</span>z <span class="sc">+</span> d<span class="sc">$</span>u</span>
-<span id="cb20-324"><a href="#cb20-324" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-325"><a href="#cb20-325" aria-hidden="true" tabindex="-1"></a>fit_ident <span class="ot">&lt;-</span> <span class="fu">gmm</span>(y <span class="sc">~</span> x, <span class="at">x =</span> <span class="sc">~</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d, <span class="at">wmatrix =</span> <span class="st">"ident"</span>)</span>
-<span id="cb20-326"><a href="#cb20-326" aria-hidden="true" tabindex="-1"></a>fit_eff   <span class="ot">&lt;-</span> <span class="fu">gmm</span>(y <span class="sc">~</span> x, <span class="at">x =</span> <span class="sc">~</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d)</span>
-<span id="cb20-327"><a href="#cb20-327" aria-hidden="true" tabindex="-1"></a>tsls      <span class="ot">&lt;-</span> <span class="fu">ivreg</span>(y <span class="sc">~</span> x <span class="sc">|</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d)</span>
-<span id="cb20-328"><a href="#cb20-328" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-329"><a href="#cb20-329" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
-<span id="cb20-330"><a href="#cb20-330" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimator =</span> <span class="fu">c</span>(<span class="st">"GMM, identity weighting"</span>, <span class="st">"GMM, efficient two-step"</span>,</span>
-<span id="cb20-331"><a href="#cb20-331" aria-hidden="true" tabindex="-1"></a>                <span class="st">"2SLS, classical SE"</span>, <span class="st">"2SLS, robust SE"</span>),</span>
-<span id="cb20-332"><a href="#cb20-332" aria-hidden="true" tabindex="-1"></a>  <span class="at">b_x =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">coef</span>(fit_ident)[<span class="st">"x"</span>], <span class="fu">coef</span>(fit_eff)[<span class="st">"x"</span>],</span>
-<span id="cb20-333"><a href="#cb20-333" aria-hidden="true" tabindex="-1"></a>                <span class="fu">coef</span>(tsls)[<span class="st">"x"</span>], <span class="fu">coef</span>(tsls)[<span class="st">"x"</span>]), <span class="dv">4</span>),</span>
-<span id="cb20-334"><a href="#cb20-334" aria-hidden="true" tabindex="-1"></a>  <span class="at">se =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_ident)))[<span class="st">"x"</span>], <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_eff)))[<span class="st">"x"</span>],</span>
-<span id="cb20-335"><a href="#cb20-335" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(tsls)))[<span class="st">"x"</span>],</span>
-<span id="cb20-336"><a href="#cb20-336" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcovHC</span>(tsls, <span class="at">type =</span> <span class="st">"HC0"</span>)))[<span class="st">"x"</span>]), <span class="dv">4</span>),</span>
-<span id="cb20-337"><a href="#cb20-337" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
-<span id="cb20-338"><a href="#cb20-338" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-339"><a href="#cb20-339" aria-hidden="true" tabindex="-1"></a><span class="fu">specTest</span>(fit_eff)</span>
-<span id="cb20-340"><a href="#cb20-340" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb20-341"><a href="#cb20-341" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-342"><a href="#cb20-342" aria-hidden="true" tabindex="-1"></a>Three readings.  The weighting matrix now matters: identity weighting gives</span>
-<span id="cb20-343"><a href="#cb20-343" aria-hidden="true" tabindex="-1"></a>$1.015$ and the efficient two-step estimator gives $0.989$, where in the</span>
-<span id="cb20-344"><a href="#cb20-344" aria-hidden="true" tabindex="-1"></a>just-identified case every positive definite weighting gave the same number.</span>
-<span id="cb20-345"><a href="#cb20-345" aria-hidden="true" tabindex="-1"></a>Compare the two-step standard error of $0.042$ with the robust 2SLS</span>
-<span id="cb20-346"><a href="#cb20-346" aria-hidden="true" tabindex="-1"></a>standard error of $0.046$. The classical 2SLS standard error of $0.033$</span>
-<span id="cb20-347"><a href="#cb20-347" aria-hidden="true" tabindex="-1"></a>assumes homoskedasticity. It understates uncertainty in this design.</span>
-<span id="cb20-348"><a href="#cb20-348" aria-hidden="true" tabindex="-1"></a>A single sample cannot establish a strict efficiency gain.</span>
-<span id="cb20-349"><a href="#cb20-349" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-350"><a href="#cb20-350" aria-hidden="true" tabindex="-1"></a>The $J$ statistic is now a test rather than a formality.  It is a joint specification</span>
-<span id="cb20-351"><a href="#cb20-351" aria-hidden="true" tabindex="-1"></a>test of the moment conditions, not a certificate of instrument validity.  It has one degree of</span>
-<span id="cb20-352"><a href="#cb20-352" aria-hidden="true" tabindex="-1"></a>freedom -- three moment conditions, from the constant and the two instruments,</span>
-<span id="cb20-353"><a href="#cb20-353" aria-hidden="true" tabindex="-1"></a>less the two parameters -- and its value of $1.65$ with a $p$-value of $0.20$</span>
-<span id="cb20-354"><a href="#cb20-354" aria-hidden="true" tabindex="-1"></a>gives no reason to doubt the moment conditions.</span>
-<span id="cb20-355"><a href="#cb20-355" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-356"><a href="#cb20-356" aria-hidden="true" tabindex="-1"></a>To see it earn its keep, make $w_2$ invalid by correlating it with the omitted</span>
-<span id="cb20-357"><a href="#cb20-357" aria-hidden="true" tabindex="-1"></a>$z$.  Nothing else changes.</span>
-<span id="cb20-358"><a href="#cb20-358" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-361"><a href="#cb20-361" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb20-362"><a href="#cb20-362" aria-hidden="true" tabindex="-1"></a>covarMat2 <span class="ot">&lt;-</span> covarMat</span>
-<span id="cb20-363"><a href="#cb20-363" aria-hidden="true" tabindex="-1"></a>covarMat2[<span class="dv">2</span>, <span class="dv">4</span>] <span class="ot">&lt;-</span> covarMat2[<span class="dv">4</span>, <span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="fl">0.4</span>   <span class="co"># w2 now correlates with omitted z</span></span>
-<span id="cb20-364"><a href="#cb20-364" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-365"><a href="#cb20-365" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">66</span>)</span>
-<span id="cb20-366"><a href="#cb20-366" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">mvrnorm</span>(<span class="at">n =</span> nobs, <span class="at">mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">4</span>), <span class="at">Sigma =</span> covarMat2))</span>
-<span id="cb20-367"><a href="#cb20-367" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(d2) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"z"</span>, <span class="st">"w1"</span>, <span class="st">"w2"</span>)</span>
-<span id="cb20-368"><a href="#cb20-368" aria-hidden="true" tabindex="-1"></a>d2<span class="sc">$</span>u <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(nobs, <span class="dv">0</span>, <span class="fu">exp</span>(<span class="fl">0.8</span> <span class="sc">*</span> d2<span class="sc">$</span>w1))</span>
-<span id="cb20-369"><a href="#cb20-369" aria-hidden="true" tabindex="-1"></a>d2<span class="sc">$</span>y <span class="ot">&lt;-</span> d2<span class="sc">$</span>x <span class="sc">+</span> d2<span class="sc">$</span>z <span class="sc">+</span> d2<span class="sc">$</span>u</span>
+<span id="cb20-320"><a href="#cb20-320" aria-hidden="true" tabindex="-1"></a>fit_ident <span class="ot">&lt;-</span> <span class="fu">gmm</span>(y <span class="sc">~</span> x, <span class="at">x =</span> <span class="sc">~</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d, <span class="at">wmatrix =</span> <span class="st">"ident"</span>)</span>
+<span id="cb20-321"><a href="#cb20-321" aria-hidden="true" tabindex="-1"></a>fit_eff   <span class="ot">&lt;-</span> <span class="fu">gmm</span>(y <span class="sc">~</span> x, <span class="at">x =</span> <span class="sc">~</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d)</span>
+<span id="cb20-322"><a href="#cb20-322" aria-hidden="true" tabindex="-1"></a>tsls      <span class="ot">&lt;-</span> <span class="fu">ivreg</span>(y <span class="sc">~</span> x <span class="sc">|</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d)</span>
+<span id="cb20-323"><a href="#cb20-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-324"><a href="#cb20-324" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb20-325"><a href="#cb20-325" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimator =</span> <span class="fu">c</span>(<span class="st">"GMM, identity weighting"</span>, <span class="st">"GMM, efficient two-step"</span>,</span>
+<span id="cb20-326"><a href="#cb20-326" aria-hidden="true" tabindex="-1"></a>                <span class="st">"2SLS, classical SE"</span>, <span class="st">"2SLS, robust SE"</span>),</span>
+<span id="cb20-327"><a href="#cb20-327" aria-hidden="true" tabindex="-1"></a>  <span class="at">b_x =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">coef</span>(fit_ident)[<span class="st">"x"</span>], <span class="fu">coef</span>(fit_eff)[<span class="st">"x"</span>],</span>
+<span id="cb20-328"><a href="#cb20-328" aria-hidden="true" tabindex="-1"></a>                <span class="fu">coef</span>(tsls)[<span class="st">"x"</span>], <span class="fu">coef</span>(tsls)[<span class="st">"x"</span>]), <span class="dv">4</span>),</span>
+<span id="cb20-329"><a href="#cb20-329" aria-hidden="true" tabindex="-1"></a>  <span class="at">se =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_ident)))[<span class="st">"x"</span>], <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_eff)))[<span class="st">"x"</span>],</span>
+<span id="cb20-330"><a href="#cb20-330" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(tsls)))[<span class="st">"x"</span>],</span>
+<span id="cb20-331"><a href="#cb20-331" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcovHC</span>(tsls, <span class="at">type =</span> <span class="st">"HC0"</span>)))[<span class="st">"x"</span>]), <span class="dv">4</span>),</span>
+<span id="cb20-332"><a href="#cb20-332" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb20-333"><a href="#cb20-333" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-334"><a href="#cb20-334" aria-hidden="true" tabindex="-1"></a><span class="fu">specTest</span>(fit_eff)</span>
+<span id="cb20-335"><a href="#cb20-335" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb20-336"><a href="#cb20-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-337"><a href="#cb20-337" aria-hidden="true" tabindex="-1"></a>Three readings.  The weighting matrix now matters: identity weighting gives</span>
+<span id="cb20-338"><a href="#cb20-338" aria-hidden="true" tabindex="-1"></a>$1.015$ and the efficient two-step estimator gives $0.989$, where in the</span>
+<span id="cb20-339"><a href="#cb20-339" aria-hidden="true" tabindex="-1"></a>just-identified case every positive definite weighting gave the same number.</span>
+<span id="cb20-340"><a href="#cb20-340" aria-hidden="true" tabindex="-1"></a>Compare the two-step standard error of $0.042$ with the robust 2SLS</span>
+<span id="cb20-341"><a href="#cb20-341" aria-hidden="true" tabindex="-1"></a>standard error of $0.046$. The classical 2SLS standard error of $0.033$</span>
+<span id="cb20-342"><a href="#cb20-342" aria-hidden="true" tabindex="-1"></a>assumes homoskedasticity. It understates uncertainty in this design.</span>
+<span id="cb20-343"><a href="#cb20-343" aria-hidden="true" tabindex="-1"></a>A single sample cannot establish a strict efficiency gain.</span>
+<span id="cb20-344"><a href="#cb20-344" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-345"><a href="#cb20-345" aria-hidden="true" tabindex="-1"></a>The $J$ statistic is now a test rather than a formality.  It is a joint specification</span>
+<span id="cb20-346"><a href="#cb20-346" aria-hidden="true" tabindex="-1"></a>test of the moment conditions, not a certificate of instrument validity.  It has one degree of</span>
+<span id="cb20-347"><a href="#cb20-347" aria-hidden="true" tabindex="-1"></a>freedom -- three moment conditions, from the constant and the two instruments,</span>
+<span id="cb20-348"><a href="#cb20-348" aria-hidden="true" tabindex="-1"></a>less the two parameters -- and its value of $1.65$ with a $p$-value of $0.20$</span>
+<span id="cb20-349"><a href="#cb20-349" aria-hidden="true" tabindex="-1"></a>gives no reason to doubt the moment conditions.</span>
+<span id="cb20-350"><a href="#cb20-350" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-351"><a href="#cb20-351" aria-hidden="true" tabindex="-1"></a>To see it earn its keep, make $w_2$ invalid by correlating it with the omitted</span>
+<span id="cb20-352"><a href="#cb20-352" aria-hidden="true" tabindex="-1"></a>$z$.  Nothing else changes.</span>
+<span id="cb20-353"><a href="#cb20-353" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-356"><a href="#cb20-356" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb20-357"><a href="#cb20-357" aria-hidden="true" tabindex="-1"></a>covarMat2 <span class="ot">&lt;-</span> covarMat</span>
+<span id="cb20-358"><a href="#cb20-358" aria-hidden="true" tabindex="-1"></a>covarMat2[<span class="dv">2</span>, <span class="dv">4</span>] <span class="ot">&lt;-</span> covarMat2[<span class="dv">4</span>, <span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="fl">0.4</span>   <span class="co"># w2 now correlates with omitted z</span></span>
+<span id="cb20-359"><a href="#cb20-359" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-360"><a href="#cb20-360" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">66</span>)</span>
+<span id="cb20-361"><a href="#cb20-361" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">mvrnorm</span>(<span class="at">n =</span> nobs, <span class="at">mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">4</span>), <span class="at">Sigma =</span> covarMat2))</span>
+<span id="cb20-362"><a href="#cb20-362" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(d2) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"z"</span>, <span class="st">"w1"</span>, <span class="st">"w2"</span>)</span>
+<span id="cb20-363"><a href="#cb20-363" aria-hidden="true" tabindex="-1"></a>d2<span class="sc">$</span>u <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(nobs, <span class="dv">0</span>, <span class="fu">exp</span>(<span class="fl">0.8</span> <span class="sc">*</span> d2<span class="sc">$</span>w1))</span>
+<span id="cb20-364"><a href="#cb20-364" aria-hidden="true" tabindex="-1"></a>d2<span class="sc">$</span>y <span class="ot">&lt;-</span> d2<span class="sc">$</span>x <span class="sc">+</span> d2<span class="sc">$</span>z <span class="sc">+</span> d2<span class="sc">$</span>u</span>
+<span id="cb20-365"><a href="#cb20-365" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-366"><a href="#cb20-366" aria-hidden="true" tabindex="-1"></a>fit_bad <span class="ot">&lt;-</span> <span class="fu">gmm</span>(y <span class="sc">~</span> x, <span class="at">x =</span> <span class="sc">~</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d2)</span>
+<span id="cb20-367"><a href="#cb20-367" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_bad)[<span class="st">"x"</span>]</span>
+<span id="cb20-368"><a href="#cb20-368" aria-hidden="true" tabindex="-1"></a><span class="fu">specTest</span>(fit_bad)</span>
+<span id="cb20-369"><a href="#cb20-369" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb20-370"><a href="#cb20-370" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-371"><a href="#cb20-371" aria-hidden="true" tabindex="-1"></a>fit_bad <span class="ot">&lt;-</span> <span class="fu">gmm</span>(y <span class="sc">~</span> x, <span class="at">x =</span> <span class="sc">~</span> w1 <span class="sc">+</span> w2, <span class="at">data =</span> d2)</span>
-<span id="cb20-372"><a href="#cb20-372" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_bad)[<span class="st">"x"</span>]</span>
-<span id="cb20-373"><a href="#cb20-373" aria-hidden="true" tabindex="-1"></a><span class="fu">specTest</span>(fit_bad)</span>
-<span id="cb20-374"><a href="#cb20-374" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb20-375"><a href="#cb20-375" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-376"><a href="#cb20-376" aria-hidden="true" tabindex="-1"></a>The coefficient moves to $1.60$ and the $J$ statistic goes to $143$, with a</span>
-<span id="cb20-377"><a href="#cb20-377" aria-hidden="true" tabindex="-1"></a>$p$-value of $5 \times 10^{-33}$.  This is what overidentification adds.  With one</span>
-<span id="cb20-378"><a href="#cb20-378" aria-hidden="true" tabindex="-1"></a>instrument there is no way to notice that it is invalid, because a single moment</span>
-<span id="cb20-379"><a href="#cb20-379" aria-hidden="true" tabindex="-1"></a>condition can always be satisfied exactly.  With two, the instruments have to</span>
-<span id="cb20-380"><a href="#cb20-380" aria-hidden="true" tabindex="-1"></a>agree about $\beta$, and when one of them is contaminated they do not.  Two limits</span>
-<span id="cb20-381"><a href="#cb20-381" aria-hidden="true" tabindex="-1"></a>are worth keeping in view.  The test does not say *which* instrument is at fault,</span>
-<span id="cb20-382"><a href="#cb20-382" aria-hidden="true" tabindex="-1"></a>and it has no power against violations the instruments share: if $w_1$ and $w_2$</span>
-<span id="cb20-383"><a href="#cb20-383" aria-hidden="true" tabindex="-1"></a>were both correlated with $z$ in the same way they would agree on the same wrong</span>
-<span id="cb20-384"><a href="#cb20-384" aria-hidden="true" tabindex="-1"></a>answer, and $J$ would pass.</span>
+<span id="cb20-371"><a href="#cb20-371" aria-hidden="true" tabindex="-1"></a>The coefficient moves to $1.60$ and the $J$ statistic goes to $143$, with a</span>
+<span id="cb20-372"><a href="#cb20-372" aria-hidden="true" tabindex="-1"></a>$p$-value of $5 \times 10^{-33}$.  This is what overidentification adds.  With one</span>
+<span id="cb20-373"><a href="#cb20-373" aria-hidden="true" tabindex="-1"></a>instrument there is no way to notice that it is invalid, because a single moment</span>
+<span id="cb20-374"><a href="#cb20-374" aria-hidden="true" tabindex="-1"></a>condition can always be satisfied exactly.  With two, the instruments have to</span>
+<span id="cb20-375"><a href="#cb20-375" aria-hidden="true" tabindex="-1"></a>agree about $\beta$, and when one of them is contaminated they do not.  Two limits</span>
+<span id="cb20-376"><a href="#cb20-376" aria-hidden="true" tabindex="-1"></a>are worth keeping in view.  The test does not say *which* instrument is at fault,</span>
+<span id="cb20-377"><a href="#cb20-377" aria-hidden="true" tabindex="-1"></a>and it has no power against violations the instruments share: if $w_1$ and $w_2$</span>
+<span id="cb20-378"><a href="#cb20-378" aria-hidden="true" tabindex="-1"></a>were both correlated with $z$ in the same way they would agree on the same wrong</span>
+<span id="cb20-379"><a href="#cb20-379" aria-hidden="true" tabindex="-1"></a>answer, and $J$ would pass.</span>
+<span id="cb20-380"><a href="#cb20-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-381"><a href="#cb20-381" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-382"><a href="#cb20-382" aria-hidden="true" tabindex="-1"></a><span class="fu">## A few concepts of conditioning</span></span>
+<span id="cb20-383"><a href="#cb20-383" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-384"><a href="#cb20-384" aria-hidden="true" tabindex="-1"></a><span class="fu">### Independence</span></span>
 <span id="cb20-385"><a href="#cb20-385" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-386"><a href="#cb20-386" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-387"><a href="#cb20-387" aria-hidden="true" tabindex="-1"></a><span class="fu">## A few concepts of conditioning</span></span>
-<span id="cb20-388"><a href="#cb20-388" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-389"><a href="#cb20-389" aria-hidden="true" tabindex="-1"></a><span class="fu">### Independence</span></span>
-<span id="cb20-390"><a href="#cb20-390" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-391"><a href="#cb20-391" aria-hidden="true" tabindex="-1"></a>If $X$ and $Y$ are independent then</span>
-<span id="cb20-392"><a href="#cb20-392" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-393"><a href="#cb20-393" aria-hidden="true" tabindex="-1"></a>f(x,y)=f(x)f(y)</span>
-<span id="cb20-394"><a href="#cb20-394" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-18}</span>
-<span id="cb20-395"><a href="#cb20-395" aria-hidden="true" tabindex="-1"></a>and hence</span>
+<span id="cb20-386"><a href="#cb20-386" aria-hidden="true" tabindex="-1"></a>If $X$ and $Y$ are independent then</span>
+<span id="cb20-387"><a href="#cb20-387" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-388"><a href="#cb20-388" aria-hidden="true" tabindex="-1"></a>f(x,y)=f(x)f(y)</span>
+<span id="cb20-389"><a href="#cb20-389" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-18}</span>
+<span id="cb20-390"><a href="#cb20-390" aria-hidden="true" tabindex="-1"></a>and hence</span>
+<span id="cb20-391"><a href="#cb20-391" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-392"><a href="#cb20-392" aria-hidden="true" tabindex="-1"></a>f(y|x)=f(y).</span>
+<span id="cb20-393"><a href="#cb20-393" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-19}</span>
+<span id="cb20-394"><a href="#cb20-394" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-395"><a href="#cb20-395" aria-hidden="true" tabindex="-1"></a>If $X$ and $Y$ are independent then</span>
 <span id="cb20-396"><a href="#cb20-396" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-397"><a href="#cb20-397" aria-hidden="true" tabindex="-1"></a>f(y|x)=f(y).</span>
-<span id="cb20-398"><a href="#cb20-398" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-19}</span>
-<span id="cb20-399"><a href="#cb20-399" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-400"><a href="#cb20-400" aria-hidden="true" tabindex="-1"></a>If $X$ and $Y$ are independent then</span>
-<span id="cb20-401"><a href="#cb20-401" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-402"><a href="#cb20-402" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">g(X)h(Y)</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">g(X)</span><span class="co">]</span>\cdot E<span class="co">[</span><span class="ot">h(Y)</span><span class="co">]</span></span>
-<span id="cb20-403"><a href="#cb20-403" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-20}</span>
-<span id="cb20-404"><a href="#cb20-404" aria-hidden="true" tabindex="-1"></a>and hence</span>
-<span id="cb20-405"><a href="#cb20-405" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-406"><a href="#cb20-406" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">g(X),h(Y)</span><span class="co">]</span>=0.</span>
-<span id="cb20-407"><a href="#cb20-407" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-21}</span>
-<span id="cb20-408"><a href="#cb20-408" aria-hidden="true" tabindex="-1"></a>i.e. all functions of $X$ and $Y$ are uncorrelated.</span>
+<span id="cb20-397"><a href="#cb20-397" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">g(X)h(Y)</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">g(X)</span><span class="co">]</span>\cdot E<span class="co">[</span><span class="ot">h(Y)</span><span class="co">]</span></span>
+<span id="cb20-398"><a href="#cb20-398" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-20}</span>
+<span id="cb20-399"><a href="#cb20-399" aria-hidden="true" tabindex="-1"></a>and hence</span>
+<span id="cb20-400"><a href="#cb20-400" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-401"><a href="#cb20-401" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">g(X),h(Y)</span><span class="co">]</span>=0.</span>
+<span id="cb20-402"><a href="#cb20-402" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-21}</span>
+<span id="cb20-403"><a href="#cb20-403" aria-hidden="true" tabindex="-1"></a>i.e. all functions of $X$ and $Y$ are uncorrelated.</span>
+<span id="cb20-404"><a href="#cb20-404" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-405"><a href="#cb20-405" aria-hidden="true" tabindex="-1"></a><span class="fu">###  Law of Iterated Expectations</span></span>
+<span id="cb20-406"><a href="#cb20-406" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-407"><a href="#cb20-407" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">Y</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">E(Y|X)</span><span class="co">]</span>.</span>
+<span id="cb20-408"><a href="#cb20-408" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-22}</span>
 <span id="cb20-409"><a href="#cb20-409" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-410"><a href="#cb20-410" aria-hidden="true" tabindex="-1"></a><span class="fu">###  Law of Iterated Expectations</span></span>
-<span id="cb20-411"><a href="#cb20-411" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-412"><a href="#cb20-412" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">Y</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">E(Y|X)</span><span class="co">]</span>.</span>
-<span id="cb20-413"><a href="#cb20-413" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-22}</span>
-<span id="cb20-414"><a href="#cb20-414" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-415"><a href="#cb20-415" aria-hidden="true" tabindex="-1"></a><span class="fu">### Dependence Concepts</span></span>
+<span id="cb20-410"><a href="#cb20-410" aria-hidden="true" tabindex="-1"></a><span class="fu">### Dependence Concepts</span></span>
+<span id="cb20-411"><a href="#cb20-411" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-412"><a href="#cb20-412" aria-hidden="true" tabindex="-1"></a> $X$, $Y$ independent:</span>
+<span id="cb20-413"><a href="#cb20-413" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-414"><a href="#cb20-414" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">g(X),h(Y)</span><span class="co">]</span>=0</span>
+<span id="cb20-415"><a href="#cb20-415" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-23}</span>
 <span id="cb20-416"><a href="#cb20-416" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-417"><a href="#cb20-417" aria-hidden="true" tabindex="-1"></a> $X$, $Y$ independent:</span>
-<span id="cb20-418"><a href="#cb20-418" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-419"><a href="#cb20-419" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">g(X),h(Y)</span><span class="co">]</span>=0</span>
-<span id="cb20-420"><a href="#cb20-420" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-23}</span>
-<span id="cb20-421"><a href="#cb20-421" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-422"><a href="#cb20-422" aria-hidden="true" tabindex="-1"></a>$Y$ mean independent of $X$, $E<span class="co">[</span><span class="ot">Y|X</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">Y</span><span class="co">]</span>$ (for a mean-zero disturbance $u$, $E<span class="co">[</span><span class="ot">u|X</span><span class="co">]</span>=0$):</span>
-<span id="cb20-423"><a href="#cb20-423" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-417"><a href="#cb20-417" aria-hidden="true" tabindex="-1"></a>$Y$ mean independent of $X$, $E<span class="co">[</span><span class="ot">Y|X</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">Y</span><span class="co">]</span>$ (for a mean-zero disturbance $u$, $E<span class="co">[</span><span class="ot">u|X</span><span class="co">]</span>=0$):</span>
+<span id="cb20-418"><a href="#cb20-418" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-419"><a href="#cb20-419" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-420"><a href="#cb20-420" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">g(X),Y</span><span class="co">]</span>=0</span>
+<span id="cb20-421"><a href="#cb20-421" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-24}</span>
+<span id="cb20-422"><a href="#cb20-422" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-423"><a href="#cb20-423" aria-hidden="true" tabindex="-1"></a>$X$, $Y$ uncorrelated:</span>
 <span id="cb20-424"><a href="#cb20-424" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-425"><a href="#cb20-425" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">g(X),Y</span><span class="co">]</span>=0</span>
-<span id="cb20-426"><a href="#cb20-426" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-24}</span>
+<span id="cb20-425"><a href="#cb20-425" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">X,Y</span><span class="co">]</span>=0</span>
+<span id="cb20-426"><a href="#cb20-426" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-25}</span>
 <span id="cb20-427"><a href="#cb20-427" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-428"><a href="#cb20-428" aria-hidden="true" tabindex="-1"></a>$X$, $Y$ uncorrelated:</span>
-<span id="cb20-429"><a href="#cb20-429" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-430"><a href="#cb20-430" aria-hidden="true" tabindex="-1"></a>Cov<span class="co">[</span><span class="ot">X,Y</span><span class="co">]</span>=0</span>
-<span id="cb20-431"><a href="#cb20-431" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-25}</span>
-<span id="cb20-432"><a href="#cb20-432" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-433"><a href="#cb20-433" aria-hidden="true" tabindex="-1"></a>These are listed in decreasing strength, and the implications run one way only:</span>
-<span id="cb20-434"><a href="#cb20-434" aria-hidden="true" tabindex="-1"></a>independence $\Rightarrow$ mean independence $\Rightarrow$ uncorrelatedness. The</span>
-<span id="cb20-435"><a href="#cb20-435" aria-hidden="true" tabindex="-1"></a>middle condition is what a *model of the conditional mean* needs. Neither converse holds: $X$ and</span>
-<span id="cb20-436"><a href="#cb20-436" aria-hidden="true" tabindex="-1"></a>$Y$ can be uncorrelated with $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> \neq 0$ (take $Y = X^2 - 1$ with</span>
-<span id="cb20-437"><a href="#cb20-437" aria-hidden="true" tabindex="-1"></a>$X \sim N(0,1)$, so $Cov<span class="co">[</span><span class="ot">X,Y</span><span class="co">]</span> = E<span class="co">[</span><span class="ot">X^3</span><span class="co">]</span> = 0$ while $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> = X^2 - 1$), and</span>
-<span id="cb20-438"><a href="#cb20-438" aria-hidden="true" tabindex="-1"></a>mean independence permits dependence through higher moments (any pure</span>
-<span id="cb20-439"><a href="#cb20-439" aria-hidden="true" tabindex="-1"></a>heteroskedasticity, $Y = X\epsilon$ with $\epsilon$ independent of $X$ and mean</span>
-<span id="cb20-440"><a href="#cb20-440" aria-hidden="true" tabindex="-1"></a>zero). Keeping the three apart matters because the moment conditions below need only the</span>
-<span id="cb20-441"><a href="#cb20-441" aria-hidden="true" tabindex="-1"></a>*weakest* of them.  $E<span class="co">[</span><span class="ot">u_i</span><span class="co">]</span>=0$ and $E<span class="co">[</span><span class="ot">X_i u_i</span><span class="co">]</span>=0$ are statements about means and</span>
-<span id="cb20-442"><a href="#cb20-442" aria-hidden="true" tabindex="-1"></a>covariances, nothing more.  Conditional mean zero is sufficient for them and is not</span>
-<span id="cb20-443"><a href="#cb20-443" aria-hidden="true" tabindex="-1"></a>necessary, which is exactly why GMM asks for less than a conditional-mean model</span>
-<span id="cb20-444"><a href="#cb20-444" aria-hidden="true" tabindex="-1"></a>does.</span>
-<span id="cb20-445"><a href="#cb20-445" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-446"><a href="#cb20-446" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-447"><a href="#cb20-447" aria-hidden="true" tabindex="-1"></a><span class="fu">### Regression</span></span>
-<span id="cb20-448"><a href="#cb20-448" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-449"><a href="#cb20-449" aria-hidden="true" tabindex="-1"></a>A regression model is a model of $E<span class="co">[</span><span class="ot">Y_i|X_i</span><span class="co">]</span>$.  For example,</span>
-<span id="cb20-450"><a href="#cb20-450" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-451"><a href="#cb20-451" aria-hidden="true" tabindex="-1"></a>Y_i=\beta_0+\beta_1X_i+u_i</span>
-<span id="cb20-452"><a href="#cb20-452" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-26}</span>
-<span id="cb20-453"><a href="#cb20-453" aria-hidden="true" tabindex="-1"></a>where $E<span class="co">[</span><span class="ot">u_i|X_i</span><span class="co">]</span>=0$.</span>
-<span id="cb20-454"><a href="#cb20-454" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-455"><a href="#cb20-455" aria-hidden="true" tabindex="-1"></a><span class="fu">### GMM regression</span></span>
-<span id="cb20-456"><a href="#cb20-456" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-457"><a href="#cb20-457" aria-hidden="true" tabindex="-1"></a>The regression model</span>
-<span id="cb20-458"><a href="#cb20-458" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-459"><a href="#cb20-459" aria-hidden="true" tabindex="-1"></a>Y_i=\beta_0+\beta_1X_i+u_i, \quad E<span class="co">[</span><span class="ot">u_i|X_i</span><span class="co">]</span>=0</span>
-<span id="cb20-460"><a href="#cb20-460" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-27}</span>
-<span id="cb20-461"><a href="#cb20-461" aria-hidden="true" tabindex="-1"></a>implies the moment condition</span>
+<span id="cb20-428"><a href="#cb20-428" aria-hidden="true" tabindex="-1"></a>These are listed in decreasing strength, and the implications run one way only:</span>
+<span id="cb20-429"><a href="#cb20-429" aria-hidden="true" tabindex="-1"></a>independence $\Rightarrow$ mean independence $\Rightarrow$ uncorrelatedness. The</span>
+<span id="cb20-430"><a href="#cb20-430" aria-hidden="true" tabindex="-1"></a>middle condition is what a *model of the conditional mean* needs. Neither converse holds: $X$ and</span>
+<span id="cb20-431"><a href="#cb20-431" aria-hidden="true" tabindex="-1"></a>$Y$ can be uncorrelated with $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> \neq 0$ (take $Y = X^2 - 1$ with</span>
+<span id="cb20-432"><a href="#cb20-432" aria-hidden="true" tabindex="-1"></a>$X \sim N(0,1)$, so $Cov<span class="co">[</span><span class="ot">X,Y</span><span class="co">]</span> = E<span class="co">[</span><span class="ot">X^3</span><span class="co">]</span> = 0$ while $E<span class="co">[</span><span class="ot">Y \mid X</span><span class="co">]</span> = X^2 - 1$), and</span>
+<span id="cb20-433"><a href="#cb20-433" aria-hidden="true" tabindex="-1"></a>mean independence permits dependence through higher moments (any pure</span>
+<span id="cb20-434"><a href="#cb20-434" aria-hidden="true" tabindex="-1"></a>heteroskedasticity, $Y = X\epsilon$ with $\epsilon$ independent of $X$ and mean</span>
+<span id="cb20-435"><a href="#cb20-435" aria-hidden="true" tabindex="-1"></a>zero). Keeping the three apart matters because the moment conditions below need only the</span>
+<span id="cb20-436"><a href="#cb20-436" aria-hidden="true" tabindex="-1"></a>*weakest* of them.  $E<span class="co">[</span><span class="ot">u_i</span><span class="co">]</span>=0$ and $E<span class="co">[</span><span class="ot">X_i u_i</span><span class="co">]</span>=0$ are statements about means and</span>
+<span id="cb20-437"><a href="#cb20-437" aria-hidden="true" tabindex="-1"></a>covariances, nothing more.  Conditional mean zero is sufficient for them and is not</span>
+<span id="cb20-438"><a href="#cb20-438" aria-hidden="true" tabindex="-1"></a>necessary, which is exactly why GMM asks for less than a conditional-mean model</span>
+<span id="cb20-439"><a href="#cb20-439" aria-hidden="true" tabindex="-1"></a>does.</span>
+<span id="cb20-440"><a href="#cb20-440" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-441"><a href="#cb20-441" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-442"><a href="#cb20-442" aria-hidden="true" tabindex="-1"></a><span class="fu">### Regression</span></span>
+<span id="cb20-443"><a href="#cb20-443" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-444"><a href="#cb20-444" aria-hidden="true" tabindex="-1"></a>A regression model is a model of $E<span class="co">[</span><span class="ot">Y_i|X_i</span><span class="co">]</span>$.  For example,</span>
+<span id="cb20-445"><a href="#cb20-445" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-446"><a href="#cb20-446" aria-hidden="true" tabindex="-1"></a>Y_i=\beta_0+\beta_1X_i+u_i</span>
+<span id="cb20-447"><a href="#cb20-447" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-26}</span>
+<span id="cb20-448"><a href="#cb20-448" aria-hidden="true" tabindex="-1"></a>where $E<span class="co">[</span><span class="ot">u_i|X_i</span><span class="co">]</span>=0$.</span>
+<span id="cb20-449"><a href="#cb20-449" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-450"><a href="#cb20-450" aria-hidden="true" tabindex="-1"></a><span class="fu">### GMM regression</span></span>
+<span id="cb20-451"><a href="#cb20-451" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-452"><a href="#cb20-452" aria-hidden="true" tabindex="-1"></a>The regression model</span>
+<span id="cb20-453"><a href="#cb20-453" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-454"><a href="#cb20-454" aria-hidden="true" tabindex="-1"></a>Y_i=\beta_0+\beta_1X_i+u_i, \quad E<span class="co">[</span><span class="ot">u_i|X_i</span><span class="co">]</span>=0</span>
+<span id="cb20-455"><a href="#cb20-455" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-27}</span>
+<span id="cb20-456"><a href="#cb20-456" aria-hidden="true" tabindex="-1"></a>implies the moment condition</span>
+<span id="cb20-457"><a href="#cb20-457" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-458"><a href="#cb20-458" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">u_i</span><span class="co">]</span>=0 \quad  \mbox{and} \quad  E<span class="co">[</span><span class="ot">X_i u_i</span><span class="co">]</span>=0</span>
+<span id="cb20-459"><a href="#cb20-459" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-28}</span>
+<span id="cb20-460"><a href="#cb20-460" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-461"><a href="#cb20-461" aria-hidden="true" tabindex="-1"></a>That is,</span>
 <span id="cb20-462"><a href="#cb20-462" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-463"><a href="#cb20-463" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">u_i</span><span class="co">]</span>=0 \quad  \mbox{and} \quad  E<span class="co">[</span><span class="ot">X_i u_i</span><span class="co">]</span>=0</span>
-<span id="cb20-464"><a href="#cb20-464" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-28}</span>
-<span id="cb20-465"><a href="#cb20-465" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-466"><a href="#cb20-466" aria-hidden="true" tabindex="-1"></a>That is,</span>
-<span id="cb20-467"><a href="#cb20-467" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-468"><a href="#cb20-468" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">Y_i-\beta_0-\beta_1X_i</span><span class="co">]</span>=0</span>
-<span id="cb20-469"><a href="#cb20-469" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-29}</span>
+<span id="cb20-463"><a href="#cb20-463" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">Y_i-\beta_0-\beta_1X_i</span><span class="co">]</span>=0</span>
+<span id="cb20-464"><a href="#cb20-464" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-29}</span>
+<span id="cb20-465"><a href="#cb20-465" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-466"><a href="#cb20-466" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">X_i(Y_i-\beta_0-\beta_1X_i)</span><span class="co">]</span>=0</span>
+<span id="cb20-467"><a href="#cb20-467" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-30}</span>
+<span id="cb20-468"><a href="#cb20-468" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-469"><a href="#cb20-469" aria-hidden="true" tabindex="-1"></a>The sample moment conditions are</span>
 <span id="cb20-470"><a href="#cb20-470" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-471"><a href="#cb20-471" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">X_i(Y_i-\beta_0-\beta_1X_i)</span><span class="co">]</span>=0</span>
-<span id="cb20-472"><a href="#cb20-472" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-30}</span>
-<span id="cb20-473"><a href="#cb20-473" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-474"><a href="#cb20-474" aria-hidden="true" tabindex="-1"></a>The sample moment conditions are</span>
-<span id="cb20-475"><a href="#cb20-475" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-476"><a href="#cb20-476" aria-hidden="true" tabindex="-1"></a>\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat \beta_0-\hat \beta_1x_i)=0</span>
-<span id="cb20-477"><a href="#cb20-477" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-31}</span>
-<span id="cb20-478"><a href="#cb20-478" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb20-479"><a href="#cb20-479" aria-hidden="true" tabindex="-1"></a>\frac{1}{n}\sum_{i=1}^{n}x_i(y_i-\hat \beta_0-\hat \beta_1x_i)=0</span>
-<span id="cb20-480"><a href="#cb20-480" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-32}</span>
-<span id="cb20-481"><a href="#cb20-481" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-482"><a href="#cb20-482" aria-hidden="true" tabindex="-1"></a>These are just normal equations for OLS.</span>
-<span id="cb20-483"><a href="#cb20-483" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-484"><a href="#cb20-484" aria-hidden="true" tabindex="-1"></a>A characteristic of GMM:  the specification of the model generates</span>
-<span id="cb20-485"><a href="#cb20-485" aria-hidden="true" tabindex="-1"></a>the estimator.  i.e. only $E<span class="co">[</span><span class="ot">Y_i|X_i</span><span class="co">]</span>=\beta_0+\beta_1 X_i$ is</span>
-<span id="cb20-486"><a href="#cb20-486" aria-hidden="true" tabindex="-1"></a>assumed.</span>
+<span id="cb20-471"><a href="#cb20-471" aria-hidden="true" tabindex="-1"></a>\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat \beta_0-\hat \beta_1x_i)=0</span>
+<span id="cb20-472"><a href="#cb20-472" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-31}</span>
+<span id="cb20-473"><a href="#cb20-473" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb20-474"><a href="#cb20-474" aria-hidden="true" tabindex="-1"></a>\frac{1}{n}\sum_{i=1}^{n}x_i(y_i-\hat \beta_0-\hat \beta_1x_i)=0</span>
+<span id="cb20-475"><a href="#cb20-475" aria-hidden="true" tabindex="-1"></a>$$ {#eq-gmm-32}</span>
+<span id="cb20-476"><a href="#cb20-476" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-477"><a href="#cb20-477" aria-hidden="true" tabindex="-1"></a>These are just normal equations for OLS.</span>
+<span id="cb20-478"><a href="#cb20-478" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-479"><a href="#cb20-479" aria-hidden="true" tabindex="-1"></a>A characteristic of GMM:  the specification of the model generates</span>
+<span id="cb20-480"><a href="#cb20-480" aria-hidden="true" tabindex="-1"></a>the estimator.  i.e. only $E<span class="co">[</span><span class="ot">Y_i|X_i</span><span class="co">]</span>=\beta_0+\beta_1 X_i$ is</span>
+<span id="cb20-481"><a href="#cb20-481" aria-hidden="true" tabindex="-1"></a>assumed.</span>
+<span id="cb20-482"><a href="#cb20-482" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-483"><a href="#cb20-483" aria-hidden="true" tabindex="-1"></a>Note there are no assumptions that $u_i$ is homoscedastic, not</span>
+<span id="cb20-484"><a href="#cb20-484" aria-hidden="true" tabindex="-1"></a>autocorrelated or normally distributed.  These properties affect</span>
+<span id="cb20-485"><a href="#cb20-485" aria-hidden="true" tabindex="-1"></a>the statistical properties of the GMM estimator, not its</span>
+<span id="cb20-486"><a href="#cb20-486" aria-hidden="true" tabindex="-1"></a>definition.</span>
 <span id="cb20-487"><a href="#cb20-487" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-488"><a href="#cb20-488" aria-hidden="true" tabindex="-1"></a>Note there are no assumptions that $u_i$ is homoscedastic, not</span>
-<span id="cb20-489"><a href="#cb20-489" aria-hidden="true" tabindex="-1"></a>autocorrelated or normally distributed.  These properties affect</span>
-<span id="cb20-490"><a href="#cb20-490" aria-hidden="true" tabindex="-1"></a>the statistical properties of the GMM estimator, not its</span>
-<span id="cb20-491"><a href="#cb20-491" aria-hidden="true" tabindex="-1"></a>definition.</span>
-<span id="cb20-492"><a href="#cb20-492" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-493"><a href="#cb20-493" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
-<span id="cb20-494"><a href="#cb20-494" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-495"><a href="#cb20-495" aria-hidden="true" tabindex="-1"></a>The method of moments matches sample moments to population restrictions. GMM minimizes a weighted quadratic form in the sample moments. With valid moments, full rank and nonsingular moment covariance, weighting by the inverse covariance attains the efficiency bound for those moments. Under iid sampling, conditional homoskedasticity guarantees that 2SLS attains it too. Some heteroskedastic designs give the same result. GMM allows us to leave the rest of the distribution unspecified.</span>
-<span id="cb20-496"><a href="#cb20-496" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-497"><a href="#cb20-497" aria-hidden="true" tabindex="-1"></a>In the just-identified example, GMM and 2SLS coincide and the weighting does not matter. With two instruments and heteroskedastic errors, two-step GMM gives 0.989 against a true 1, with a slightly smaller standard error than robust 2SLS. The $J$ test then has content. It is 1.65 ($p = 0.20$) with valid instruments and 143 when one instrument is made invalid. It cannot say which instrument is at fault, and it has no power when all instruments share the same violation.</span>
+<span id="cb20-488"><a href="#cb20-488" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb20-489"><a href="#cb20-489" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-490"><a href="#cb20-490" aria-hidden="true" tabindex="-1"></a>In the method of moments we equate sample moments to their population counterparts. If we have more equations than unknowns we may have no solution. In GMM we minimize a weighted quadratic form in the sample moments. With valid moments, full rank and a nonsingular covariance matrix, its inverse gives us the efficient weighting matrix for these moments. With iid observations and conditional homoskedasticity, 2SLS is already efficient for the IV moments. We saw that we can get the same result with heteroskedasticity. We did not have to specify the rest of the distribution.</span>
+<span id="cb20-491"><a href="#cb20-491" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-492"><a href="#cb20-492" aria-hidden="true" tabindex="-1"></a>In the just-identified example, GMM and 2SLS coincide and the weighting does not matter. With two instruments and heteroskedastic errors, two-step GMM gives 0.989 against a true 1, with a slightly smaller standard error than robust 2SLS. The $J$ test then has content. It is 1.65 ($p = 0.20$) with valid instruments and 143 when one instrument is made invalid. It cannot say which instrument is at fault, and it has no power when all instruments share the same violation.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
